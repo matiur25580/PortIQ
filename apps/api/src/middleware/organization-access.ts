@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { Types } from 'mongoose';
+import { isValidObjectId } from 'mongoose';
 import { Membership, type OrganizationRole } from '../models/Membership.js';
 import { Organization } from '../models/Organization.js';
 import { AppError } from '../utils/AppError.js';
@@ -8,7 +8,7 @@ export const requireOrganizationMembership: RequestHandler = async (req, _res, n
   try {
     if (!req.auth?.userId) throw new AppError(401, 'UNAUTHENTICATED', 'Authentication is required');
     const organizationId = req.params.organizationId;
-    if (typeof organizationId !== 'string' || !Types.ObjectId.isValid(organizationId)) throw new AppError(404, 'ORGANIZATION_NOT_FOUND', 'Organization not found');
+    if (typeof organizationId !== 'string' || !isValidObjectId(organizationId)) throw new AppError(404, 'ORGANIZATION_NOT_FOUND', 'Organization not found');
     const membership = await Membership.findOne({
       userId: req.auth.userId,
       organizationId,
