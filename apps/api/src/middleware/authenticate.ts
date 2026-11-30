@@ -20,7 +20,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
 
 export const requireTrustedOrigin: RequestHandler = (req, _res, next) => {
   const origin = req.header('origin');
-  if (origin !== undefined && origin !== new URL(env.WEB_ORIGIN).origin) {
+  if (!origin || origin !== new URL(env.WEB_ORIGIN).origin) {
     next(new AppError(403, 'UNTRUSTED_ORIGIN', 'Request origin is not allowed'));
     return;
   }
