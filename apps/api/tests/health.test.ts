@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/config/env.js', () => ({
-  env: { NODE_ENV: 'test', WEB_ORIGIN: 'http://localhost:5173' },
+  env: { NODE_ENV: 'test', WEB_ORIGIN: 'http://localhost:5173', ACCESS_TOKEN_SECRET: 'test-secret-that-is-long-enough-for-jwt', ACCESS_TOKEN_TTL_SECONDS: 900, REFRESH_TOKEN_TTL_DAYS: 30, REFRESH_COOKIE_NAME: 'portiq_refresh' },
 }));
 
 import request from 'supertest';
