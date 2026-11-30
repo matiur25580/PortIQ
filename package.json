@@ -1,0 +1,28 @@
+{
+  "name": "portiq",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enterprise port, vessel and container operations platform",
+  "workspaces": ["apps/api", "apps/web"],
+  "engines": { "node": ">=22.0.0", "npm": ">=10.0.0" },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev --workspace @portiq/api",
+    "dev:web": "npm run dev --workspace @portiq/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run test --workspace @portiq/api",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4"
+  }
+}
