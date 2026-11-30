@@ -32,10 +32,14 @@ const permissions: Record<OrganizationRole, string[]> = {
   viewer: ['organization:read'],
 };
 
+export function hasOrganizationPermission(role: string, permission: string): boolean {
+  return permissions[role as OrganizationRole]?.includes(permission) ?? false;
+}
+
 export function requirePermission(permission: string): RequestHandler {
   return (req, _res, next) => {
     const role = req.organization?.role as OrganizationRole | undefined;
-    if (!role || !permissions[role]?.includes(permission)) {
+    if (!role || !hasOrganizationPermission(role, permission)) {
       next(new AppError(403, 'FORBIDDEN', 'You do not have permission to perform this action'));
       return;
     }
