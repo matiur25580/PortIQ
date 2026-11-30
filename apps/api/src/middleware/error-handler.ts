@@ -1,8 +1,8 @@
-import type { ErrorRequestHandler } from 'express';
+import type { ErrorRequestHandler, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { env } from '../config/env.js';
 
-export const notFoundHandler = (req: Express.Request, res: Express.Response): void => {
+export const notFoundHandler = (req: Request, res: Response): void => {
   res.status(404).json({
     error: { code: 'NOT_FOUND', message: `Route not found: ${req.method} ${req.path}` },
   });
@@ -11,7 +11,11 @@ export const notFoundHandler = (req: Express.Request, res: Express.Response): vo
 export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
   if (error instanceof ZodError) {
     res.status(400).json({
-      error: { code: 'VALIDATION_ERROR', message: 'Request validation failed', details: zodDetails(error) },
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Request validation failed',
+        details: error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+      },
     });
     return;
   }
@@ -30,7 +34,3 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     },
   });
 };
-
-function zodDetails(error: ZodError): unknown {
-  return error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message }));
-}
