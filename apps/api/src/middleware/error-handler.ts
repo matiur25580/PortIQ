@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { env } from '../config/env.js';
+import { AppError } from '../utils/AppError.js';
 
 export const notFoundHandler = (req: Request, res: Response): void => {
   res.status(404).json({
@@ -20,16 +21,19 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     return;
   }
 
-  const status = typeof error === 'object' && error !== null && 'statusCode' in error
-    ? Number(error.statusCode)
-    : 500;
+  const status = error instanceof AppError
+    ? error.statusCode
+    : typeof error === 'object' && error !== null && 'statusCode' in error
+      ? Number(error.statusCode)
+      : 500;
+  const code = error instanceof AppError ? error.code : status >= 400 && status < 600 ? 'REQUEST_ERROR' : 'INTERNAL_ERROR';
   const message = error instanceof Error ? error.message : 'Unexpected server error';
 
   if (env.NODE_ENV !== 'production') console.error(error);
 
   res.status(status >= 400 && status < 600 ? status : 500).json({
     error: {
-      code: status >= 400 && status < 600 ? 'REQUEST_ERROR' : 'INTERNAL_ERROR',
+      code,
       message: env.NODE_ENV === 'production' && status === 500 ? 'Internal server error' : message,
     },
   });
