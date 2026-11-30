@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { apiRequest, type OrganizationSummary, type PublicUser } from './lib/api';
 
 type AuthMode = 'login' | 'register';
