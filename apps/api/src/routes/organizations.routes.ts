@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { Types } from 'mongoose';
+import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireOrganizationMembership, requirePermission } from '../middleware/organization-access.js';
@@ -68,7 +68,7 @@ const updateMemberSchema = z.object({ role: z.enum(['admin', 'operations_manager
 organizationsRouter.patch('/:organizationId/members/:membershipId', requireOrganizationMembership, requirePermission('members:manage'), async (req, res, next) => {
   try {
     const membershipId = req.params.membershipId;
-    if (typeof membershipId !== 'string' || !Types.ObjectId.isValid(membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
+    if (typeof membershipId !== 'string' || !isValidObjectId(membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
     const input = updateMemberSchema.parse(req.body);
     if (input.role === 'admin' && req.organization!.role !== 'owner') {
       throw new AppError(403, 'FORBIDDEN', 'Only an organization owner can assign the admin role');
@@ -89,7 +89,7 @@ organizationsRouter.patch('/:organizationId/members/:membershipId', requireOrgan
 organizationsRouter.delete('/:organizationId/members/:membershipId', requireOrganizationMembership, requirePermission('members:manage'), async (req, res, next) => {
   try {
     const membershipId = req.params.membershipId;
-    if (typeof membershipId !== 'string' || !Types.ObjectId.isValid(membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
+    if (typeof membershipId !== 'string' || !isValidObjectId(membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
     const membership = await Membership.findOne({ _id: membershipId, organizationId: req.organization!.id, status: 'active' });
     if (!membership) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
     if (membership.role === 'owner') {
@@ -125,7 +125,7 @@ organizationsRouter.post('/:organizationId/invitations', requireOrganizationMemb
 organizationsRouter.post('/:organizationId/invitations/accept', async (req, res, next) => {
   try {
     const organizationId = req.params.organizationId;
-    if (typeof organizationId !== 'string' || !Types.ObjectId.isValid(organizationId)) throw new AppError(404, 'INVITATION_NOT_FOUND', 'Invitation not found');
+    if (typeof organizationId !== 'string' || !isValidObjectId(organizationId)) throw new AppError(404, 'INVITATION_NOT_FOUND', 'Invitation not found');
     const accepted = await Membership.updateOne(
       { userId: req.auth!.userId, organizationId, status: 'invited' },
       { $set: { status: 'active' } },
