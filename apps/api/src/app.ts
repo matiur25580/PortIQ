@@ -7,6 +7,8 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { healthRouter } from './routes/health.routes.js';
+import { authRouter } from './routes/auth.routes.js';
+import { organizationsRouter } from './routes/organizations.routes.js';
 
 export const app = express();
 
@@ -21,5 +23,7 @@ app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeader
 
 app.get('/', (_req, res) => res.json({ data: { name: 'PortIQ API', version: '0.1.0' } }));
 app.use('/api/v1/health', healthRouter);
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/organizations', organizationsRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
