@@ -33,22 +33,22 @@ jobs:
         run: npm install --global npm@11
       - name: Generate lockfile without lifecycle scripts
         run: npm install --package-lock-only --ignore-scripts
-      - name: Verify clean install from lockfile
-        run: npm ci
-      - name: Verify project checks
-        run: npm run check
       - name: Commit lockfile on trusted branch push
         if: github.event_name == 'push'
         run: |
           git add package-lock.json
           if git diff --cached --quiet -- package-lock.json; then
             echo "Lockfile is already committed and current."
-            exit 0
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build: add reproducible npm lockfile"
+            git push
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "build: add reproducible npm lockfile"
-          git push
+      - name: Verify clean install from lockfile
+        run: npm ci
+      - name: Verify project checks
+        run: npm run check
       - name: Upload generated lockfile
         uses: actions/upload-artifact@v4
         with:
