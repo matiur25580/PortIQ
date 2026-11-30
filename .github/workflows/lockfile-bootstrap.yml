@@ -2,7 +2,7 @@ name: Lockfile Bootstrap
 
 on:
   push:
-    branches: [feat/milestone-1-enterprise-foundation]
+    branches: ["feat/**"]
     paths:
       - 'package.json'
       - 'apps/**/package.json'
