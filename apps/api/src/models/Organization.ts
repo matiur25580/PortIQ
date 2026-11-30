@@ -1,4 +1,4 @@
-import { Schema, model, models } from 'mongoose';
+import { Schema, model, models, type Model } from 'mongoose';
 
 export interface OrganizationDocument {
   name: string;
@@ -13,4 +13,4 @@ const organizationSchema = new Schema<OrganizationDocument>({
 }, { timestamps: true, versionKey: false });
 
 organizationSchema.index({ slug: 1 }, { unique: true });
-export const Organization = models.Organization ?? model<OrganizationDocument>('Organization', organizationSchema);
+export const Organization: Model<OrganizationDocument> = (models.Organization as Model<OrganizationDocument> | undefined) ?? model<OrganizationDocument>('Organization', organizationSchema);
