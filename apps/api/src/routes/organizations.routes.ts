@@ -67,14 +67,15 @@ organizationsRouter.get('/:organizationId/members', requireOrganizationMembershi
 const updateMemberSchema = z.object({ role: z.enum(['admin', 'operations_manager', 'dispatcher', 'viewer']) });
 organizationsRouter.patch('/:organizationId/members/:membershipId', requireOrganizationMembership, requirePermission('members:manage'), async (req, res, next) => {
   try {
-    if (!Types.ObjectId.isValid(req.params.membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
+    const membershipId = req.params.membershipId;
+    if (typeof membershipId !== 'string' || !Types.ObjectId.isValid(membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
     const input = updateMemberSchema.parse(req.body);
     if (input.role === 'admin' && req.organization!.role !== 'owner') {
       throw new AppError(403, 'FORBIDDEN', 'Only an organization owner can assign the admin role');
     }
-    const membership = await Membership.findOne({ _id: req.params.membershipId, organizationId: req.organization!.id, status: { $ne: 'suspended' } });
+    const membership = await Membership.findOne({ _id: membershipId, organizationId: req.organization!.id, status: { $ne: 'suspended' } });
     if (!membership) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
-    if (membership.role === 'owner' && input.role !== 'owner') {
+    if (membership.role === 'owner') {
       const ownerCount = await Membership.countDocuments({ organizationId: req.organization!.id, role: 'owner', status: 'active' });
       if (ownerCount <= 1) throw new AppError(409, 'LAST_OWNER_REQUIRED', 'An organization must retain at least one active owner');
     }
@@ -86,8 +87,9 @@ organizationsRouter.patch('/:organizationId/members/:membershipId', requireOrgan
 
 organizationsRouter.delete('/:organizationId/members/:membershipId', requireOrganizationMembership, requirePermission('members:manage'), async (req, res, next) => {
   try {
-    if (!Types.ObjectId.isValid(req.params.membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
-    const membership = await Membership.findOne({ _id: req.params.membershipId, organizationId: req.organization!.id, status: 'active' });
+    const membershipId = req.params.membershipId;
+    if (typeof membershipId !== 'string' || !Types.ObjectId.isValid(membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
+    const membership = await Membership.findOne({ _id: membershipId, organizationId: req.organization!.id, status: 'active' });
     if (!membership) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
     if (membership.role === 'owner') {
       const ownerCount = await Membership.countDocuments({ organizationId: req.organization!.id, role: 'owner', status: 'active' });
@@ -119,18 +121,17 @@ organizationsRouter.post('/:organizationId/invitations', requireOrganizationMemb
   } catch (error) { next(error); }
 });
 
-organizationsRouter.post('/:organizationId/invitations/accept', requireOrganizationMembershipForInvite(), async (req, res, next) => {
+organizationsRouter.post('/:organizationId/invitations/accept', async (req, res, next) => {
   try {
-    const membership = await Membership.findOneAndUpdate(
-      { userId: req.auth!.userId, organizationId: req.params.organizationId, status: 'invited' },
+    const organizationId = req.params.organizationId;
+    if (typeof organizationId !== 'string' || !Types.ObjectId.isValid(organizationId)) throw new AppError(404, 'INVITATION_NOT_FOUND', 'Invitation not found');
+    const accepted = await Membership.updateOne(
+      { userId: req.auth!.userId, organizationId, status: 'invited' },
       { $set: { status: 'active' } },
-      { new: true },
     );
+    if (accepted.modifiedCount !== 1) throw new AppError(404, 'INVITATION_NOT_FOUND', 'Invitation not found');
+    const membership = await Membership.findOne({ userId: req.auth!.userId, organizationId, status: 'active' });
     if (!membership) throw new AppError(404, 'INVITATION_NOT_FOUND', 'Invitation not found');
     res.status(200).json({ data: { membership: { organizationId: String(membership.organizationId), role: membership.role, status: membership.status } } });
   } catch (error) { next(error); }
 });
-
-function requireOrganizationMembershipForInvite() {
-  return authenticate;
-}
