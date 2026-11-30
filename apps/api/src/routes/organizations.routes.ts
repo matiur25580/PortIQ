@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { Types } from 'mongoose';
 import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireOrganizationMembership, requirePermission } from '../middleware/organization-access.js';
@@ -60,6 +61,41 @@ organizationsRouter.get('/:organizationId/members', requireOrganizationMembershi
       return user ? [{ membershipId: String(membership._id), userId: String(user._id), email: user.email, displayName: user.displayName, role: membership.role, status: membership.status }] : [];
     });
     res.status(200).json({ data: { members } });
+  } catch (error) { next(error); }
+});
+
+const updateMemberSchema = z.object({ role: z.enum(['admin', 'operations_manager', 'dispatcher', 'viewer']) });
+organizationsRouter.patch('/:organizationId/members/:membershipId', requireOrganizationMembership, requirePermission('members:manage'), async (req, res, next) => {
+  try {
+    if (!Types.ObjectId.isValid(req.params.membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
+    const input = updateMemberSchema.parse(req.body);
+    if (input.role === 'admin' && req.organization!.role !== 'owner') {
+      throw new AppError(403, 'FORBIDDEN', 'Only an organization owner can assign the admin role');
+    }
+    const membership = await Membership.findOne({ _id: req.params.membershipId, organizationId: req.organization!.id, status: { $ne: 'suspended' } });
+    if (!membership) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
+    if (membership.role === 'owner' && input.role !== 'owner') {
+      const ownerCount = await Membership.countDocuments({ organizationId: req.organization!.id, role: 'owner', status: 'active' });
+      if (ownerCount <= 1) throw new AppError(409, 'LAST_OWNER_REQUIRED', 'An organization must retain at least one active owner');
+    }
+    membership.role = input.role;
+    await membership.save();
+    res.status(200).json({ data: { membership: { id: String(membership._id), role: membership.role, status: membership.status } } });
+  } catch (error) { next(error); }
+});
+
+organizationsRouter.delete('/:organizationId/members/:membershipId', requireOrganizationMembership, requirePermission('members:manage'), async (req, res, next) => {
+  try {
+    if (!Types.ObjectId.isValid(req.params.membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
+    const membership = await Membership.findOne({ _id: req.params.membershipId, organizationId: req.organization!.id, status: 'active' });
+    if (!membership) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
+    if (membership.role === 'owner') {
+      const ownerCount = await Membership.countDocuments({ organizationId: req.organization!.id, role: 'owner', status: 'active' });
+      if (ownerCount <= 1) throw new AppError(409, 'LAST_OWNER_REQUIRED', 'An organization must retain at least one active owner');
+    }
+    membership.status = 'suspended';
+    await membership.save();
+    res.status(204).send();
   } catch (error) { next(error); }
 });
 
