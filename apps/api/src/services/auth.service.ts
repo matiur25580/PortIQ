@@ -30,7 +30,7 @@ async function createAccessToken(userId: string): Promise<string> {
     .sign(jwtKey);
 }
 
-async function createRefreshSession(userId: string, familyId = randomUUID()): Promise<string> {
+async function createRefreshSession(userId: string, familyId: string = randomUUID()): Promise<string> {
   const token = randomBytes(48).toString('base64url');
   await RefreshSession.create({
     userId,
