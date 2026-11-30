@@ -42,7 +42,7 @@ Requirements: Node.js 22+, npm 10+, and Docker (or a local MongoDB instance).
 
 1. Copy `.env.example` to `.env` and adjust values if required.
 2. Start MongoDB with `docker compose up -d mongo`.
-3. Install dependencies: `npm install`.
+3. Install dependencies reproducibly: `npm ci`.
 4. Start both apps: `npm run dev`.
 
 The web app runs at `http://localhost:5173`; the API runs at `http://localhost:4000`.
