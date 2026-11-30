@@ -1,4 +1,4 @@
-import { Schema, model, models } from 'mongoose';
+import { Schema, model, models, type Model } from 'mongoose';
 
 export type UserStatus = 'active' | 'disabled';
 export interface UserDocument {
@@ -16,4 +16,4 @@ const userSchema = new Schema<UserDocument>({
 }, { timestamps: true, versionKey: false });
 
 userSchema.index({ email: 1 }, { unique: true });
-export const User = models.User ?? model<UserDocument>('User', userSchema);
+export const User: Model<UserDocument> = (models.User as Model<UserDocument> | undefined) ?? model<UserDocument>('User', userSchema);
