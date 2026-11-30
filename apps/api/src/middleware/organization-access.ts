@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 import { Types } from 'mongoose';
 import { Membership, type OrganizationRole } from '../models/Membership.js';
+import { Organization } from '../models/Organization.js';
 import { AppError } from '../utils/AppError.js';
 
 export const requireOrganizationMembership: RequestHandler = async (req, _res, next) => {
@@ -14,6 +15,8 @@ export const requireOrganizationMembership: RequestHandler = async (req, _res, n
       status: 'active',
     });
     if (!membership) throw new AppError(404, 'ORGANIZATION_NOT_FOUND', 'Organization not found');
+    const organization = await Organization.findOne({ _id: organizationId, status: 'active' }).select('_id');
+    if (!organization) throw new AppError(404, 'ORGANIZATION_NOT_FOUND', 'Organization not found');
     req.organization = { id: String(membership.organizationId), role: membership.role };
     next();
   } catch (error) {
