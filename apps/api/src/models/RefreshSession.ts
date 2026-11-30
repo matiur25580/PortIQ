@@ -1,4 +1,4 @@
-import { Schema, model, models, Types } from 'mongoose';
+import { Schema, model, models, Types, type Model } from 'mongoose';
 
 export interface RefreshSessionDocument {
   userId: Types.ObjectId;
@@ -20,4 +20,4 @@ const refreshSessionSchema = new Schema<RefreshSessionDocument>({
 
 refreshSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 refreshSessionSchema.index({ familyId: 1, consumedAt: 1, revokedAt: 1 });
-export const RefreshSession = models.RefreshSession ?? model<RefreshSessionDocument>('RefreshSession', refreshSessionSchema);
+export const RefreshSession: Model<RefreshSessionDocument> = (models.RefreshSession as Model<RefreshSessionDocument> | undefined) ?? model<RefreshSessionDocument>('RefreshSession', refreshSessionSchema);
