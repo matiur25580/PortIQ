@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Upgrade npm resolver
+        run: npm install --global npm@latest
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  docker-runtime:
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build --tag portiq-api:ci .
+      - name: Run API container
+        run: |
+          docker run --detach --name portiq-api --network host \
+            --env NODE_ENV=test \
+            --env API_PORT=4000 \
+            --env WEB_ORIGIN=http://localhost:5173 \
+            --env MONGODB_URI=mongodb://127.0.0.1:27017/portiq_ci \
+            portiq-api:ci
+      - name: Verify container liveness and database readiness
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4000/api/v1/health/live >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:4000/api/v1/health/live
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4000/api/v1/health/ready >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs portiq-api
+          exit 1
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs portiq-api || true
+      - name: Stop API container
+        if: always()
+        run: docker rm --force portiq-api || true
