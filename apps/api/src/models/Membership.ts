@@ -1,4 +1,4 @@
-import { Schema, model, models, Types } from 'mongoose';
+import { Schema, model, models, Types, type Model } from 'mongoose';
 
 export const organizationRoles = ['owner', 'admin', 'operations_manager', 'dispatcher', 'viewer'] as const;
 export type OrganizationRole = typeof organizationRoles[number];
@@ -19,4 +19,4 @@ const membershipSchema = new Schema<MembershipDocument>({
 
 membershipSchema.index({ organizationId: 1, userId: 1 }, { unique: true });
 membershipSchema.index({ userId: 1, status: 1 });
-export const Membership = models.Membership ?? model<MembershipDocument>('Membership', membershipSchema);
+export const Membership: Model<MembershipDocument> = (models.Membership as Model<MembershipDocument> | undefined) ?? model<MembershipDocument>('Membership', membershipSchema);
