@@ -3,8 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "description": "Enterprise port, vessel and container operations platform",
-  "workspaces": ["apps/api", "apps/web"],
-  "engines": { "node": ">=22.0.0", "npm": ">=10.0.0" },
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "npm run dev --workspace @portiq/api",
@@ -24,5 +30,8 @@
     "prettier": "^3.6.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.4"
+  },
+  "allowScripts": {
+    "esbuild": true
   }
 }
