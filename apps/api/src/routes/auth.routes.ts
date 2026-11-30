@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { User } from '../models/User.js';
 import { authenticate, requireTrustedOrigin } from '../middleware/authenticate.js';
@@ -9,6 +10,7 @@ import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from '../util
 import { AppError } from '../utils/AppError.js';
 
 export const authRouter = Router();
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false });
 
 const registerSchema = z.object({
   email: z.string().trim().email().max(254),
@@ -20,7 +22,7 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
-authRouter.post('/register', async (req, res, next) => {
+authRouter.post('/register', authLimiter, async (req, res, next) => {
   try {
     const input = registerSchema.parse(req.body);
     const result = await registerUser(input);
@@ -29,7 +31,7 @@ authRouter.post('/register', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-authRouter.post('/login', async (req, res, next) => {
+authRouter.post('/login', authLimiter, async (req, res, next) => {
   try {
     const input = loginSchema.parse(req.body);
     const result = await loginUser(input);
@@ -38,7 +40,7 @@ authRouter.post('/login', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-authRouter.post('/refresh', requireTrustedOrigin, async (req, res, next) => {
+authRouter.post('/refresh', authLimiter, requireTrustedOrigin, async (req, res, next) => {
   try {
     const token = readRefreshCookie(req);
     if (!token) throw new AppError(401, 'INVALID_SESSION', 'Refresh session is missing');
