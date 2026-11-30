@@ -10,6 +10,10 @@ const envSchema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(300).max(3600).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
   REFRESH_COOKIE_NAME: z.string().min(1).default('portiq_refresh'),
+}).superRefine((values, context) => {
+  if (values.NODE_ENV === 'production' && values.ACCESS_TOKEN_SECRET === 'development-only-portiq-secret-change-me-32') {
+    context.addIssue({ code: 'custom', path: ['ACCESS_TOKEN_SECRET'], message: 'A production ACCESS_TOKEN_SECRET must be configured' });
+  }
 });
 
 const parsed = envSchema.safeParse(process.env);
