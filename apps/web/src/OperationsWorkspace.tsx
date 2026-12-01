@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { apiRequest, type OrganizationSummary } from './lib/api';
 
-type Item = { _id:string; id?:string; name?:string; code?:string; number?:string; reference?:string; status?:string; role?:string; [key:string]:unknown };
+type Item = { _id:string; id?:string; name?:string; code?:string; number?:string; reference?:string; status?:string; role?:string; isoType?:string; imo?:string; portId?:string; terminalId?:string; capacity?:number; zone?:string; yardSlotId?:string; eta?:string; vesselId?:string };
 type PageData = { items:Item[]; pagination?:{total:number} };
 const stamp=(value:Date)=>new Date(value.getTime()-value.getTimezoneOffset()*60000).toISOString().slice(0,16);
 
