@@ -51,7 +51,7 @@ export function OperationsWorkspace({organization,token,onBack}:{organization:Or
     <label>Slot code<input required value={slot.code} onChange={e=>setSlot({...slot,code:e.target.value.toUpperCase()})}/></label>
     <label>Zone<input required value={slot.zone} onChange={e=>setSlot({...slot,zone:e.target.value})}/></label>
     <label>Capacity (containers)<input type="number" min="1" max="100" required value={slot.capacity} onChange={e=>setSlot({...slot,capacity:e.target.value})}/></label><button disabled={busy}>Create yard slot</button></form>
-    <div className="compact-list">{slots.map(x=><div className="organization-row" key={x._id}><div><strong>{x.code}</strong><span>{x.zone} · capacity {String(x.capacity)}</span></div><span className="role-pill">{x.status??'active'}</span></div>)}</div>
+    <div className="compact-list">{slots.map(x=><div className="organization-row" key={x._id}><div><strong>{x.code}</strong><span>{String(x.zone)} · capacity {String(x.capacity)}</span></div><span className="role-pill">{String(x.status??'active')}</span></div>)}</div>
    </div>
    <div className="workspace-panel"><p className="eyebrow">CONTAINER INVENTORY</p><h2>Register container</h2><form onSubmit={createContainer}>
     <label>Container number<input required pattern="[A-Za-z]{4}[0-9]{7}" maxLength={11} value={container.number} onChange={e=>setContainer({...container,number:e.target.value.toUpperCase()})}/></label>
