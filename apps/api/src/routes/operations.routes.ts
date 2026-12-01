@@ -69,7 +69,7 @@ operationsRouter.patch('/:organizationId/vessel-calls/:callId/status',async(req,
  const input=z.object({status:z.enum(['arrived','berthed','departed','cancelled']),occurredAt:z.coerce.date().optional()}).parse(req.body);
  const item=await VesselCall.findOne({_id:callId,organizationId:req.organization!.id});if(!item)throw new AppError(404,'VESSEL_CALL_NOT_FOUND','Vessel call not found');
  const allowed:Record<string,string[]>={scheduled:['arrived','cancelled'],arrived:['berthed','cancelled'],berthed:['departed'],departed:[],cancelled:[]};
- if(!allowed[item.status].includes(input.status))throw new AppError(409,'INVALID_VESSEL_CALL_TRANSITION','This vessel-call status transition is not allowed');
+ if(!allowed[item.status]?.includes(input.status))throw new AppError(409,'INVALID_VESSEL_CALL_TRANSITION','This vessel-call status transition is not allowed');
  item.status=input.status;if(input.status==='arrived')item.ata=input.occurredAt??new Date();if(input.status==='departed')item.atd=input.occurredAt??new Date();await item.save();
  res.json({data:{item}});
 }catch(e){next(e);}});
