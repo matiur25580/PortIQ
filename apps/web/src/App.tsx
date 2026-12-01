@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { apiRequest, type OrganizationSummary, type PublicUser } from './lib/api';
+import { OperationsWorkspace } from './OperationsWorkspace';
 
 type AuthMode = 'login' | 'register';
 type Session = { accessToken: string; user: PublicUser };
@@ -17,6 +18,7 @@ function App() {
   const [organizations, setOrganizations] = useState<OrganizationSummary[]>([]);
   const [organizationName, setOrganizationName] = useState('');
   const [organizationSlug, setOrganizationSlug] = useState('');
+  const [activeOrganization, setActiveOrganization] = useState<OrganizationSummary | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -95,6 +97,8 @@ function App() {
     </main>
   );
 
+  if (activeOrganization) return <OperationsWorkspace organization={activeOrganization} token={session.accessToken} onBack={() => setActiveOrganization(null)} />;
+
   return (
     <main className="workspace-shell">
       <nav className="topbar">
@@ -114,7 +118,7 @@ function App() {
           {organizations.length === 0 ? <p className="empty-state">No organization memberships yet. Create a workspace to get started.</p> : organizations.map((organization) => (
             <article className="organization-row" key={organization.id}>
               <div><strong>{organization.name}</strong><span>{organization.slug}</span></div>
-              <span className="role-pill">{organization.role.replaceAll('_', ' ')}</span>
+              <div className="organization-actions"><span className="role-pill">{organization.role.replaceAll('_', ' ')}</span><button className="secondary-button" onClick={() => setActiveOrganization(organization)}>Open workspace</button></div>
             </article>
           ))}
         </div>
