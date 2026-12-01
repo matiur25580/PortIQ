@@ -17,4 +17,4 @@
 - [x] Search, status filtering and bounded pagination
 - [x] Server-derived organization scope and role-gated writes
 - [ ] Database-backed tenant-boundary and registry integration tests
-- [ ] CI review before merge
+- [x] CI review and merge
