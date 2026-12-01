@@ -2,23 +2,19 @@
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M1 — Enterprise foundation | Monorepo, API/web shells, config validation, health endpoints, security baseline, Docker Compose, CI | In progress |
-| M2 — Identity & tenancy | Authentication, organizations, memberships, RBAC, tenant isolation | Planned |
-| M3 — Port & vessel registry | Port/terminal/berth/facility and vessel records | Planned |
-| M4 — Vessel calls & yard | Vessel calls, berth scheduling, container/yard/gate operations | Planned |
+| M1 — Enterprise foundation | Monorepo, API/web shells, config validation, health endpoints, security baseline, Docker Compose, CI | Complete |
+| M2 — Identity & tenancy | Authentication, organizations, memberships, RBAC, tenant isolation | Complete |
+| M3 — Port & vessel registry | Port, terminal, berth and vessel records | Implemented; CI/review pending |
+| M4 — Vessel calls & yard | Vessel calls, berth scheduling, container/yard/gate operations | Next |
 | M5 — Cargo & checkpoints | Cargo manifests, shipment events, inspections, document metadata | Planned |
 | M6 — Intelligence & hardening | Dashboards, reports, audit exports, security review, deployment readiness | Planned |
 
-## M1 acceptance criteria
-
-- [x] npm workspace monorepo with React/TypeScript/Vite and Express/TypeScript
-- [x] Zod environment validation
-- [x] Versioned API and consistent error handling
-- [x] Liveness and database readiness endpoints
-- [x] Helmet, CORS, body-size limits, rate limiting, and log redaction
-- [x] Docker Compose development MongoDB service
-- [x] GitHub Actions verification workflow
-- [x] Initial API integration tests
-- [ ] Generate and commit npm lockfile using Node 22/npm 10
-- [ ] Run typecheck, lint, tests, and production builds successfully in CI
-- [ ] Review CI output and resolve any issues before marking M1 complete
+## M3 acceptance criteria
+- [x] Tenant-scoped ports and tenant-unique codes
+- [x] Terminals reference active ports in the same organization
+- [x] Berths reference active terminals and parent ports in the same organization
+- [x] Vessel registry with IMO identity and validated dimensions
+- [x] Search, status filtering and bounded pagination
+- [x] Server-derived organization scope and role-gated writes
+- [ ] Database-backed tenant-boundary and registry integration tests
+- [ ] CI review before merge
