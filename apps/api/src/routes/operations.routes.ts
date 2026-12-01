@@ -1,5 +1,5 @@
-import { Router } from 'express';
-import { isValidObjectId } from 'mongoose';
+import { Router, type Response } from 'express';
+import { isValidObjectId, type Model } from 'mongoose';
 import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireOrganizationMembership } from '../middleware/organization-access.js';
@@ -37,11 +37,11 @@ const slotInput=z.object({
  code:z.string().trim().toUpperCase().min(2).max(24).regex(/^[A-Z0-9-]+$/),
  zone:z.string().trim().min(1).max(40),capacity:z.number().int().min(1).max(100)
 });
-async function list(res:import('express').Response,model:any,organizationId:string,query:z.infer<typeof pageSchema>,fields:string[]){
+async function list<T>(res:Response,model:Model<T>,organizationId:string,query:z.infer<typeof pageSchema>,fields:string[]){
  const filter:Record<string,unknown>={organizationId};
  if(query.status)filter.status=query.status;
  if(query.q)filter.$or=fields.map(field=>({[field]:{$regex:query.q,$options:'i'}}));
- const [items,total]=await Promise.all([model.find(filter).sort({createdAt:-1,_id:1}).skip((query.page-1)*query.limit).limit(query.limit).lean(),model.countDocuments(filter)]);
+ const [items,total]=await Promise.all([model.find(filter as never).sort({createdAt:-1,_id:1}).skip((query.page-1)*query.limit).limit(query.limit).lean(),model.countDocuments(filter as never)]);
  res.json({data:{items,pagination:{page:query.page,limit:query.limit,total,pages:Math.ceil(total/query.limit)}}});
 }
 
