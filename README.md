@@ -23,6 +23,14 @@ Web: http://localhost:5173 · API: http://localhost:4000
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
+## M4 API
+All routes require authentication and active organization membership. Base path: `/api/v1/operations/:organizationId`.
+- `GET/POST /vessel-calls`, `PATCH /vessel-calls/:callId/status`
+- `GET/POST /containers`, `POST /containers/:containerId/yard-assignment`
+- `GET/POST /yard-slots`, `GET/POST /containers/:containerId/gate-events`
+
+Vessel calls validate berth windows and vessel dimensions. Container gate events are append-only through the API.
+
 ## M3 API
 All routes require authentication and active organization membership. Base path: `/api/v1/registry/:organizationId`.
 - `GET/POST /ports`, `PATCH /ports/:portId`
@@ -33,4 +41,4 @@ All routes require authentication and active organization membership. Base path:
 Registry writes are limited to owners, admins and operations managers. Terminal and berth parent references are validated within the same organization.
 
 ## Boundaries
-No live AIS/port-authority integration, vessel-call schedule, berth reservation, customs clearance, container inventory, real-time IoT telemetry or automated regulatory decision is represented. This is operational software, not a substitute for official port systems or regulatory processes.
+No live AIS/port-authority integration, carrier/TOS integration, customs clearance, real-time IoT telemetry or automated regulatory decision is represented. This is operational software, not a substitute for official port systems or regulatory processes.
