@@ -1,4 +1,4 @@
-import { Router, type Response } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { isValidObjectId, type Model } from 'mongoose';
 import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate.js';
@@ -16,7 +16,7 @@ import { AppError } from '../utils/AppError.js';
 export const operationsRouter = Router();
 operationsRouter.use(authenticate);
 operationsRouter.use('/:organizationId', requireOrganizationMembership);
-const canManage=(req:import('express').Request)=>{if(!['owner','admin','operations_manager'].includes(req.organization?.role??''))throw new AppError(403,'FORBIDDEN','Operations management permission is required');};
+const canManage=(req:Request)=>{if(!['owner','admin','operations_manager'].includes(req.organization?.role??''))throw new AppError(403,'FORBIDDEN','Operations management permission is required');};
 const id=(v:unknown,code:string)=>{if(typeof v!=='string'||!isValidObjectId(v))throw new AppError(404,code,'Resource not found');return v;};
 const pageSchema=z.object({q:z.string().trim().max(100).optional(),status:z.string().trim().max(30).optional(),page:z.coerce.number().int().min(1).default(1),limit:z.coerce.number().int().min(1).max(100).default(25)});
 const callInput=z.object({
