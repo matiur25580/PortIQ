@@ -10,7 +10,7 @@ React 19, TypeScript, Vite; Node.js 22+, Express 5, TypeScript; MongoDB/Mongoose
 ## Implemented milestones
 - **M1 — Enterprise foundation:** monorepo, API conventions, validated configuration, health checks, security baseline, Docker and CI.
 - **M2 — Identity & tenancy:** authentication, organizations, memberships, roles and server-derived tenant isolation.
-- **M3 — Port & vessel registry:** tenant-scoped ports, terminals, berths and vessel directory with search, filters, pagination, validation and tenant-unique identifiers.
+- **M3 — Port & vessel registry:** tenant-scoped ports, terminals, berths and vessel directory with search, filters, pagination, validation and tenant-unique identifiers.\n- **M4 — Vessel calls & yard operations:** berth-window scheduling, vessel-call lifecycle, container registry, capacity-limited yard slots, container assignment and append-only gate movement events.
 
 ## Local development
 1. Use Node.js 22+ and npm 10+.
