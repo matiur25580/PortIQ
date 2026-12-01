@@ -21,6 +21,8 @@ Base path: `/operations/:organizationId`. Every endpoint requires an authenticat
 Vessel-call scheduling verifies active vessel/port/terminal/berth references in the same tenant, checks vessel length/draft against berth limits and rejects overlapping active calls. Allowed lifecycle transitions are scheduled → arrived → berthed → departed, with cancellation before berthing. Container numbers and yard-slot codes are tenant-unique. Gate events are append-only through the API and require alternating gate-in/gate-out direction.
 
 
+## Port and vessel registry — M3
+
 Base path: `/registry/:organizationId`. The organization ID selects a workspace; membership middleware verifies access before any registry operation.
 
 | Method | Route | Access |
