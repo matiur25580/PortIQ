@@ -122,3 +122,5 @@ footer > span:first-child { color: #e9f0f3; font-weight: 800; letter-spacing: .1
 .inventory-panel .organization-row{align-items:flex-start}
 .inventory-panel .organization-row>div:first-child{min-width:0;display:grid;gap:8px;flex:1}
 @media(max-width:760px){.operations-grid{grid-template-columns:1fr}.operations-grid .workspace-panel{padding:20px}.inventory-panel .organization-row{flex-direction:column}.gate-actions{width:100%}}
+
+.call-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
