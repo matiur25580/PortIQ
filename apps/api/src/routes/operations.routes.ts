@@ -3,6 +3,7 @@ import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireOrganizationMembership } from '../middleware/organization-access.js';
+import { requireOrganizationMembership } from '../middleware/organization-access.js';
 import { Vessel } from '../models/Vessel.js';
 import { Port } from '../models/Port.js';
 import { Terminal } from '../models/Terminal.js';
@@ -15,6 +16,7 @@ import { AppError } from '../utils/AppError.js';
 
 export const operationsRouter = Router();
 operationsRouter.use(authenticate);
+operationsRouter.use('/:organizationId', requireOrganizationMembership);
 const canManage=(req:import('express').Request)=>{if(!['owner','admin','operations_manager'].includes(req.organization?.role??''))throw new AppError(403,'FORBIDDEN','Operations management permission is required');};
 const id=(v:unknown,code:string)=>{if(typeof v!=='string'||!isValidObjectId(v))throw new AppError(404,code,'Resource not found');return v;};
 const pageSchema=z.object({q:z.string().trim().max(100).optional(),status:z.string().trim().max(30).optional(),page:z.coerce.number().int().min(1).default(1),limit:z.coerce.number().int().min(1).max(100).default(25)});
@@ -44,11 +46,11 @@ async function list(res:import('express').Response,model:any,organizationId:stri
 }
 
 operationsRouter.get('/:organizationId/vessel-calls',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});
+
  const q=pageSchema.parse(req.query);await list(res,VesselCall,req.organization!.id,q,['reference','status']);
 }catch(e){next(e);}});
 operationsRouter.post('/:organizationId/vessel-calls',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});
+
  canManage(req);const input=callInput.parse(req.body);const org=req.organization!.id;
  const [vessel,port,terminal,berth]=await Promise.all([
   Vessel.findOne({_id:input.vesselId,organizationId:org,status:'active'}),
@@ -63,7 +65,7 @@ operationsRouter.post('/:organizationId/vessel-calls',async(req,res,next)=>{try{
  const item=await VesselCall.create({...input,organizationId:org});res.status(201).json({data:{item}});
 }catch(e){next(e);}});
 operationsRouter.patch('/:organizationId/vessel-calls/:callId/status',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});
+
  canManage(req);const callId=id(req.params.callId,'VESSEL_CALL_NOT_FOUND');
  const input=z.object({status:z.enum(['arrived','berthed','departed','cancelled']),occurredAt:z.coerce.date().optional()}).parse(req.body);
  const item=await VesselCall.findOne({_id:callId,organizationId:req.organization!.id});if(!item)throw new AppError(404,'VESSEL_CALL_NOT_FOUND','Vessel call not found');
@@ -74,14 +76,14 @@ operationsRouter.patch('/:organizationId/vessel-calls/:callId/status',async(req,
 }catch(e){next(e);}});
 
 operationsRouter.get('/:organizationId/containers',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});const q=pageSchema.parse(req.query);await list(res,Container,req.organization!.id,q,['number','owner','isoType']);
+const q=pageSchema.parse(req.query);await list(res,Container,req.organization!.id,q,['number','owner','isoType']);
 }catch(e){next(e);}});
 operationsRouter.post('/:organizationId/containers',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});canManage(req);const input=containerInput.parse(req.body);
+canManage(req);const input=containerInput.parse(req.body);
  const item=await Container.create({...input,organizationId:req.organization!.id});res.status(201).json({data:{item}});
 }catch(e){next(e);}});
 operationsRouter.post('/:organizationId/containers/:containerId/yard-assignment',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});canManage(req);
+canManage(req);
  const containerId=id(req.params.containerId,'CONTAINER_NOT_FOUND');const input=z.object({yardSlotId:z.string().refine(isValidObjectId)}).parse(req.body);
  const org=req.organization!.id;const [container,slot]=await Promise.all([Container.findOne({_id:containerId,organizationId:org}),YardSlot.findOne({_id:input.yardSlotId,organizationId:org,status:'active'})]);
  if(!container||!slot)throw new AppError(404,'YARD_RESOURCE_NOT_FOUND','Container or active yard slot not found');
@@ -90,21 +92,21 @@ operationsRouter.post('/:organizationId/containers/:containerId/yard-assignment'
  container.yardSlotId=slot._id;await container.save();res.json({data:{item:container}});
 }catch(e){next(e);}});
 operationsRouter.get('/:organizationId/yard-slots',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});const q=pageSchema.parse(req.query);await list(res,YardSlot,req.organization!.id,q,['code','zone']);
+const q=pageSchema.parse(req.query);await list(res,YardSlot,req.organization!.id,q,['code','zone']);
 }catch(e){next(e);}});
 operationsRouter.post('/:organizationId/yard-slots',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});canManage(req);const input=slotInput.parse(req.body);const org=req.organization!.id;
+canManage(req);const input=slotInput.parse(req.body);const org=req.organization!.id;
  const [port,terminal]=await Promise.all([Port.findOne({_id:input.portId,organizationId:org,status:'active'}),Terminal.findOne({_id:input.terminalId,portId:input.portId,organizationId:org,status:'active'})]);
  if(!port||!terminal)throw new AppError(404,'TERMINAL_NOT_FOUND','Active terminal for this port not found');
  const item=await YardSlot.create({...input,organizationId:org});res.status(201).json({data:{item}});
 }catch(e){next(e);}});
 operationsRouter.get('/:organizationId/containers/:containerId/gate-events',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});const containerId=id(req.params.containerId,'CONTAINER_NOT_FOUND');
+const containerId=id(req.params.containerId,'CONTAINER_NOT_FOUND');
  if(!await Container.exists({_id:containerId,organizationId:req.organization!.id}))throw new AppError(404,'CONTAINER_NOT_FOUND','Container not found');
  const items=await GateEvent.find({organizationId:req.organization!.id,containerId}).sort({occurredAt:1,_id:1}).lean();res.json({data:{items}});
 }catch(e){next(e);}});
 operationsRouter.post('/:organizationId/containers/:containerId/gate-events',async(req,res,next)=>{try{
- await requireOrganizationMembership(req,res,()=>{});canManage(req);const containerId=id(req.params.containerId,'CONTAINER_NOT_FOUND');
+canManage(req);const containerId=id(req.params.containerId,'CONTAINER_NOT_FOUND');
  const input=z.object({direction:z.enum(['in','out']),occurredAt:z.coerce.date().optional(),vehicleReference:z.string().trim().max(80).optional(),driverReference:z.string().trim().max(120).optional()}).parse(req.body);
  const org=req.organization!.id;const container=await Container.findOne({_id:containerId,organizationId:org});if(!container)throw new AppError(404,'CONTAINER_NOT_FOUND','Container not found');
  const last=await GateEvent.findOne({organizationId:org,containerId}).sort({occurredAt:-1,_id:-1});
