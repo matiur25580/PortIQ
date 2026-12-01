@@ -111,5 +111,6 @@ canManage(req);const containerId=id(req.params.containerId,'CONTAINER_NOT_FOUND'
  const org=req.organization!.id;const container=await Container.findOne({_id:containerId,organizationId:org});if(!container)throw new AppError(404,'CONTAINER_NOT_FOUND','Container not found');
  const last=await GateEvent.findOne({organizationId:org,containerId}).sort({occurredAt:-1,_id:-1});
  if((!last&&input.direction!=='in')||(last?.direction===input.direction))throw new AppError(409,'INVALID_GATE_SEQUENCE',input.direction==='in'?'Container is already inside the terminal':'Container is not currently inside the terminal');
+ if(last&&input.occurredAt&&input.occurredAt<=last.occurredAt)throw new AppError(422,'GATE_EVENT_TIME_INVALID','Gate events must be recorded in chronological order');
  const item=await GateEvent.create({organizationId:org,containerId,...input,recordedBy:req.auth!.userId});res.status(201).json({data:{item}});
 }catch(e){next(e);}});
