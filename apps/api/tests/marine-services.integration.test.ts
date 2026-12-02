@@ -15,6 +15,8 @@ import {CargoCheckpoint} from '../src/models/CargoCheckpoint.js';
 import {CargoInspection} from '../src/models/CargoInspection.js';
 import {CargoDocument} from '../src/models/CargoDocument.js';
 import {Container} from '../src/models/Container.js';
+import {CargoRelease} from '../src/models/CargoRelease.js';
+import {CargoReleaseEvent} from '../src/models/CargoReleaseEvent.js';
 
 const password='PortIQ-Integration-Password-2026';
 async function register(email:string){
@@ -29,11 +31,11 @@ async function createOrganization(token:string,name:string,slug:string){
 }
 beforeAll(async()=>{
  await mongoose.connect(env.MONGODB_URI,{serverSelectionTimeoutMS:10000});
- await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),VesselCall.init(),MarineServiceOrder.init(),MarineServiceEvent.init(),CargoManifest.init(),CargoCheckpoint.init(),CargoInspection.init(),CargoDocument.init(),Container.init()]);
+ await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),VesselCall.init(),MarineServiceOrder.init(),MarineServiceEvent.init(),CargoManifest.init(),CargoCheckpoint.init(),CargoInspection.init(),CargoDocument.init(),Container.init(),CargoRelease.init(),CargoReleaseEvent.init()]);
 });
 beforeEach(async()=>{
  await mongoose.connection.dropDatabase();
- await Promise.all([User.syncIndexes(),Organization.syncIndexes(),Membership.syncIndexes(),RefreshSession.syncIndexes(),VesselCall.syncIndexes(),MarineServiceOrder.syncIndexes(),MarineServiceEvent.syncIndexes(),CargoManifest.syncIndexes(),CargoCheckpoint.syncIndexes(),CargoInspection.syncIndexes(),CargoDocument.syncIndexes(),Container.syncIndexes()]);
+ await Promise.all([User.syncIndexes(),Organization.syncIndexes(),Membership.syncIndexes(),RefreshSession.syncIndexes(),VesselCall.syncIndexes(),MarineServiceOrder.syncIndexes(),MarineServiceEvent.syncIndexes(),CargoManifest.syncIndexes(),CargoCheckpoint.syncIndexes(),CargoInspection.syncIndexes(),CargoDocument.syncIndexes(),Container.syncIndexes(),CargoRelease.syncIndexes(),CargoReleaseEvent.syncIndexes()]);
 });
 afterAll(async()=>{await mongoose.disconnect();});
 
@@ -117,6 +119,52 @@ describe('PortIQ M7-M8 database integration',()=>{
   expect(await CargoCheckpoint.countDocuments({organizationId:organization,manifestId})).toBe(2);
   expect(await CargoInspection.countDocuments({organizationId:organization,manifestId})).toBe(1);
   expect(await CargoDocument.countDocuments({organizationId:organization,manifestId})).toBe(1);
+ });
+
+ it('authorizes cargo release only after accepted manifest, passing inspection and required document metadata',async()=>{
+  const ownerToken=await register('portiq-release-owner@example.test');
+  const outsiderToken=await register('portiq-release-outsider@example.test');
+  const organizationId=await createOrganization(ownerToken,'Release Control','release-control');
+  const base=`/api/v1/cargo/${organizationId}`,headers={Authorization:`Bearer ${ownerToken}`};
+  const created=await request(app).post(base+'/manifests').set(headers).send({reference:'RELEASE-MANIFEST-01',shipper:'Export Company',consignee:'Import Company',origin:'Port Alpha',destination:'Port Beta',cargoDescription:'Packaged medical equipment',packageCount:12,grossWeightKg:2400,containerIds:[]});
+  expect(created.status).toBe(201);
+  const manifestId=String(created.body.data.item._id);
+  expect((await request(app).patch(base+`/manifests/${manifestId}/status`).set(headers).send({status:'submitted'})).status).toBe(200);
+  expect((await request(app).patch(base+`/manifests/${manifestId}/status`).set(headers).send({status:'accepted'})).status).toBe(200);
+  const releasePath=base+`/manifests/${manifestId}/release`;
+  const releaseBody={releaseReference:'REL-RELEASE-MANIFEST-01',note:'Release approved after required quality and document checks.'};
+  const noInspection=await request(app).post(releasePath).set(headers).send(releaseBody);
+  expect(noInspection.status).toBe(409);
+  expect(noInspection.body.error.code).toBe('RELEASE_INSPECTION_REQUIRED');
+  const failInspection=await request(app).post(base+`/manifests/${manifestId}/inspections`).set(headers).send({result:'fail',inspectionType:'Seal inspection',findings:'Seal mismatch requires investigation.',inspectedAt:'2027-11-20T01:00:00.000Z'});
+  expect(failInspection.status).toBe(201);
+  const failedGate=await request(app).post(releasePath).set(headers).send(releaseBody);
+  expect(failedGate.status).toBe(409);
+  const passInspection=await request(app).post(base+`/manifests/${manifestId}/inspections`).set(headers).send({result:'pass',inspectionType:'Re-inspection',findings:'Seal discrepancy resolved and rechecked.',inspectedAt:'2027-11-20T02:00:00.000Z'});
+  expect(passInspection.status).toBe(201);
+  const packing=await request(app).post(base+`/manifests/${manifestId}/documents`).set(headers).send({documentType:'packing_list',fileName:'packing-list.pdf',mediaType:'application/pdf',sizeBytes:2048,sha256:'d'.repeat(64),storageRef:'vault/portiq/release/packing-list'});
+  expect(packing.status).toBe(201);
+  const missingBill=await request(app).post(releasePath).set(headers).send(releaseBody);
+  expect(missingBill.status).toBe(409);
+  expect(missingBill.body.error.code).toBe('RELEASE_DOCUMENTS_INCOMPLETE');
+  const bill=await request(app).post(base+`/manifests/${manifestId}/documents`).set(headers).send({documentType:'bill_of_lading',fileName:'bill-of-lading.pdf',mediaType:'application/pdf',sizeBytes:3072,sha256:'e'.repeat(64),storageRef:'vault/portiq/release/bill-of-lading'});
+  expect(bill.status).toBe(201);
+  const authorized=await request(app).post(releasePath).set(headers).send(releaseBody);
+  expect(authorized.status).toBe(201);
+  expect(authorized.body.data.release.status).toBe('authorized');
+  expect(authorized.body.data.release.releaseReference).toBe('REL-RELEASE-MANIFEST-01');
+  const duplicate=await request(app).post(releasePath).set(headers).send({...releaseBody,releaseReference:'REL-RELEASE-MANIFEST-02'});
+  expect(duplicate.status).toBe(409);
+  const details=await request(app).get(releasePath).set(headers);
+  expect(details.status).toBe(200);
+  expect(details.body.data.events.map((event:{action:string})=>event.action)).toEqual(['authorized']);
+  const revoked=await request(app).post(releasePath+'/revoke').set(headers).send({reason:'Release withdrawn after a new carrier safety hold was recorded.'});
+  expect(revoked.status).toBe(200);
+  expect(revoked.body.data.release.status).toBe('revoked');
+  expect(await CargoReleaseEvent.countDocuments({manifestId})).toBe(2);
+  const outsider=await request(app).get(releasePath).set({Authorization:`Bearer ${outsiderToken}`});
+  expect(outsider.status).toBe(404);
+  expect(await CargoRelease.countDocuments({organizationId:organizationId,manifestId})).toBe(1);
  });
 
 });
