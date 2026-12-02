@@ -10,6 +10,11 @@ import {RefreshSession} from '../src/models/RefreshSession.js';
 import {VesselCall} from '../src/models/VesselCall.js';
 import {MarineServiceOrder} from '../src/models/MarineServiceOrder.js';
 import {MarineServiceEvent} from '../src/models/MarineServiceEvent.js';
+import {CargoManifest} from '../src/models/CargoManifest.js';
+import {CargoCheckpoint} from '../src/models/CargoCheckpoint.js';
+import {CargoInspection} from '../src/models/CargoInspection.js';
+import {CargoDocument} from '../src/models/CargoDocument.js';
+import {Container} from '../src/models/Container.js';
 
 const password='PortIQ-Integration-Password-2026';
 async function register(email:string){
@@ -24,11 +29,11 @@ async function createOrganization(token:string,name:string,slug:string){
 }
 beforeAll(async()=>{
  await mongoose.connect(env.MONGODB_URI,{serverSelectionTimeoutMS:10000});
- await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),VesselCall.init(),MarineServiceOrder.init(),MarineServiceEvent.init()]);
+ await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),VesselCall.init(),MarineServiceOrder.init(),MarineServiceEvent.init(),CargoManifest.init(),CargoCheckpoint.init(),CargoInspection.init(),CargoDocument.init(),Container.init()]);
 });
 beforeEach(async()=>{
  await mongoose.connection.dropDatabase();
- await Promise.all([User.syncIndexes(),Organization.syncIndexes(),Membership.syncIndexes(),RefreshSession.syncIndexes(),VesselCall.syncIndexes(),MarineServiceOrder.syncIndexes(),MarineServiceEvent.syncIndexes()]);
+ await Promise.all([User.syncIndexes(),Organization.syncIndexes(),Membership.syncIndexes(),RefreshSession.syncIndexes(),VesselCall.syncIndexes(),MarineServiceOrder.syncIndexes(),MarineServiceEvent.syncIndexes(),CargoManifest.syncIndexes(),CargoCheckpoint.syncIndexes(),CargoInspection.syncIndexes(),CargoDocument.syncIndexes(),Container.syncIndexes()]);
 });
 afterAll(async()=>{await mongoose.disconnect();});
 
@@ -64,4 +69,54 @@ describe('PortIQ M7-M8 database integration',()=>{
   expect((await request(app).get(base+'/orders').set('Authorization',`Bearer ${outsiderToken}`)).status).toBe(404);
   expect((await request(app).get(`/api/v1/performance/${organizationId}/overview`).set('Authorization',`Bearer ${outsiderToken}`)).status).toBe(404);
  });
+ it('persists tenant-scoped cargo manifests, chronological checkpoints, inspections and evidence metadata',async()=>{
+  const ownerToken=await register('portiq-cargo-owner@example.test');
+  const outsiderToken=await register('portiq-cargo-outsider@example.test');
+  const organizationId=await createOrganization(ownerToken,'Cargo Operations','cargo-operations');
+  const outsiderOrganizationId=await createOrganization(outsiderToken,'Other Cargo Operations','other-cargo-operations');
+  const organization=new mongoose.Types.ObjectId(organizationId);
+  const outsiderOrganization=new mongoose.Types.ObjectId(outsiderOrganizationId);
+  const vesselCall=await VesselCall.create({organizationId:organization,vesselId:new mongoose.Types.ObjectId(),portId:new mongoose.Types.ObjectId(),terminalId:new mongoose.Types.ObjectId(),berthId:new mongoose.Types.ObjectId(),reference:'CARGO-CALL-01',eta:new Date('2027-11-20T00:00:00.000Z'),etd:new Date('2027-11-20T12:00:00.000Z'),status:'berthed'});
+  const container=await Container.create({organizationId:organization,number:'ABCD1234567',isoType:'22G1',grossWeightKg:18000,status:'full'});
+  const foreignContainer=await Container.create({organizationId:outsiderOrganization,number:'EFGH7654321',isoType:'22G1',grossWeightKg:12000,status:'full'});
+  const base=`/api/v1/cargo/${organizationId}`,headers={Authorization:`Bearer ${ownerToken}`};
+  const payload={reference:'MANIFEST-001',vesselCallId:String(vesselCall._id),shipper:'Northstar Exporters',consignee:'Harbour Importers',origin:'Port Alpha',destination:'Port Beta',cargoDescription:'Temperature-controlled packaged food',packageCount:240,grossWeightKg:18000,containerIds:[String(container._id)]};
+  const created=await request(app).post(base+'/manifests').set(headers).send(payload);
+  expect(created.status).toBe(201);
+  const manifestId=String(created.body.data.item._id);
+  const foreignReference=await request(app).post(base+'/manifests').set(headers).send({...payload,reference:'MANIFEST-FOREIGN',containerIds:[String(foreignContainer._id)]});
+  expect(foreignReference.status).toBe(404);
+  expect(foreignReference.body.error.code).toBe('CONTAINER_NOT_FOUND');
+  expect((await request(app).patch(base+`/manifests/${manifestId}/status`).set(headers).send({status:'accepted'})).status).toBe(409);
+  expect((await request(app).patch(base+`/manifests/${manifestId}/status`).set(headers).send({status:'submitted'})).status).toBe(200);
+  expect((await request(app).patch(base+`/manifests/${manifestId}/status`).set(headers).send({status:'accepted'})).status).toBe(200);
+  const first=await request(app).post(base+`/manifests/${manifestId}/checkpoints`).set(headers).send({type:'loaded',location:'Berth A',occurredAt:'2027-11-20T02:00:00.000Z',notes:'Loading completed.'});
+  expect(first.status).toBe(201);
+  const outOfOrder=await request(app).post(base+`/manifests/${manifestId}/checkpoints`).set(headers).send({type:'inspected',location:'Gate 3',occurredAt:'2027-11-20T01:30:00.000Z'});
+  expect(outOfOrder.status).toBe(422);
+  expect(outOfOrder.body.error.code).toBe('CHECKPOINT_ORDER_INVALID');
+  const second=await request(app).post(base+`/manifests/${manifestId}/checkpoints`).set(headers).send({type:'discharged',location:'Terminal B',occurredAt:'2027-11-20T04:00:00.000Z'});
+  expect(second.status).toBe(201);
+  const checkpoints=await request(app).get(base+`/manifests/${manifestId}/checkpoints`).set(headers);
+  expect(checkpoints.status).toBe(200);
+  expect(checkpoints.body.data.items.map((item:{type:string})=>item.type)).toEqual(['loaded','discharged']);
+  const inspection=await request(app).post(base+`/manifests/${manifestId}/inspections`).set(headers).send({result:'conditional',inspectionType:'Seal and package check',findings:'Two package seals require secondary inspection.',inspectedAt:'2027-11-20T04:30:00.000Z'});
+  expect(inspection.status).toBe(201);
+  const document=await request(app).post(base+`/manifests/${manifestId}/documents`).set(headers).send({documentType:'packing_list',fileName:'packing-list.pdf',mediaType:'application/pdf',sizeBytes:4096,sha256:'c'.repeat(64),storageRef:'private-vault/portiq/manifest-001/packing-list'});
+  expect(document.status).toBe(201);
+  expect(document.body.data.item.sha256).toBe('c'.repeat(64));
+  const overview=await request(app).get(base+'/overview').set(headers);
+  expect(overview.status).toBe(200);
+  expect(overview.body.data.manifestStatuses.find((x:{_id:string})=>x._id==='accepted')?.count).toBe(1);
+  expect(overview.body.data.checkpointTypes.reduce((sum:number,x:{count:number})=>sum+x.count,0)).toBe(2);
+  expect(overview.body.data.inspectionResults.find((x:{_id:string})=>x._id==='conditional')?.count).toBe(1);
+  expect(overview.body.data.documentMetadataCount).toBe(1);
+  expect((await request(app).get(base+'/manifests').set({Authorization:`Bearer ${outsiderToken}`})).status).toBe(404);
+  expect((await request(app).get(base+'/overview').set({Authorization:`Bearer ${outsiderToken}`})).status).toBe(404);
+  expect(await CargoManifest.countDocuments({organizationId:organization})).toBe(1);
+  expect(await CargoCheckpoint.countDocuments({organizationId:organization,manifestId})).toBe(2);
+  expect(await CargoInspection.countDocuments({organizationId:organization,manifestId})).toBe(1);
+  expect(await CargoDocument.countDocuments({organizationId:organization,manifestId})).toBe(1);
+ });
+
 });
