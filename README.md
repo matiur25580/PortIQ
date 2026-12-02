@@ -49,3 +49,43 @@ Registry writes are limited to owners, admins and operations managers. Terminal 
 
 ## Boundaries
 No live AIS/port-authority integration, carrier/TOS integration, customs clearance, real-time IoT telemetry or automated regulatory decision is represented. This is operational software, not a substitute for official port systems or regulatory processes.
+
+
+---
+
+## Product brief and intended users
+PortIQ serves port authorities, terminal operators, harbor masters, vessel agents, yard planners, marine-service coordinators and logistics analysts. Its value is a shared, tenant-scoped operating picture across vessel calls, berth/yard coordination, cargo checkpoints and marine services.
+
+## Enterprise capability map
+- **Marine operations:** vessel-call lifecycle, berth-window and dimension validation, marine service coordination.
+- **Terminal execution:** container registry, yard-slot assignment, gate-event chronology and custody references.
+- **Cargo governance:** manifest and checkpoint records, inspection workflows and operational summaries.
+- **Performance intelligence:** deterministic turnaround, berth-hour and service scorecards with explicit data boundaries.
+- **Platform governance:** organization membership, role checks, tenant isolation and append-only events.
+
+## Architecture and quality
+React/TypeScript/Vite frontend, Node.js/Express/TypeScript API and MongoDB/Mongoose persistence. Zod validates configuration and request boundaries; Docker Compose supports local services. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` where defined. Review CI on the active branch before treating a change as validated.
+
+## Security and operational boundaries
+Tenant access must be derived from authenticated membership. Do not treat browser state or client-provided organization IDs as authorization. Use least privilege, audit important state transitions, keep secrets outside source control, and require HTTPS, managed secrets, backups, monitoring and independent security review before shared deployment. No live AIS, customs, port-authority, carrier/TOS or IoT integration is implied by these screens.
+
+## Illustrative dashboard gallery
+The 12 vertically arranged panels below are **illustrative dashboard mockups**, not production captures or live operational screens. All sample values are fictional and intended to communicate information architecture only.
+
+![PortIQ twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+
+1. **Port operations overview** — Vessel calls, terminal capacity and operational alerts.
+2. **Vessel call schedule** — Arrival windows, berth assignments and call status.
+3. **Port and terminal registry** — Port, terminal, berth and vessel master data.
+4. **Berth planning board** — Berth occupancy, vessel dimensions and conflicts.
+5. **Container yard operations** — Container positions, yard slots and gate flow.
+6. **Cargo manifest workspace** — Cargo, container linkage and shipment checkpoints.
+7. **Gate and custody events** — Chronological gate events and custody provenance.
+8. **Marine service coordination** — Pilotage, tug, mooring and terminal service orders.
+9. **Inspection and checkpoint review** — Inspection queues, evidence references and review states.
+10. **Vessel turnaround intelligence** — Arrival-to-departure duration and berth-hour analysis.
+11. **Port performance scorecards** — Service completion, turnaround and trend indicators.
+12. **Audit and access governance** — Tenant membership, permissions and actor-attributed events.
+
+## Roadmap and readiness
+The milestone sections above describe documented implementation. Future candidates include external port-call/AIS adapters, event-driven telemetry ingestion, stronger concurrent berth reservation guarantees, observability and disaster-recovery exercises. These are not represented as delivered. PortIQ is an operational planning aid, not a source of official port authority, customs or navigation decisions.
