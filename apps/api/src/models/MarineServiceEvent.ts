@@ -1,0 +1,5 @@
+import mongoose,{Schema,model,type Model,type Types} from 'mongoose';
+export interface MarineServiceEventDocument {organizationId:Types.ObjectId;orderId:Types.ObjectId;fromStatus?:string;toStatus:string;note?:string;occurredAt:Date;actorId:Types.ObjectId}
+const schema=new Schema<MarineServiceEventDocument>({organizationId:{type:Schema.Types.ObjectId,ref:'Organization',required:true,index:true},orderId:{type:Schema.Types.ObjectId,ref:'MarineServiceOrder',required:true},fromStatus:{type:String,trim:true,maxlength:24},toStatus:{type:String,enum:['requested','confirmed','in_progress','completed','cancelled'],required:true},note:{type:String,trim:true,maxlength:500},occurredAt:{type:Date,required:true},actorId:{type:Schema.Types.ObjectId,ref:'User',required:true}},{timestamps:true,versionKey:false});
+schema.index({organizationId:1,orderId:1,occurredAt:1});
+export const MarineServiceEvent:Model<MarineServiceEventDocument>=(mongoose.models.MarineServiceEvent as Model<MarineServiceEventDocument>|undefined)??model<MarineServiceEventDocument>('MarineServiceEvent',schema);

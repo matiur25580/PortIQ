@@ -12,6 +12,8 @@ import { organizationsRouter } from './routes/organizations.routes.js';
 import { registryRouter } from './routes/registry.routes.js';
 import { operationsRouter } from './routes/operations.routes.js';
 import { cargoRouter } from './routes/cargo.routes.js';
+import { marineServicesRouter } from './routes/marine-services.routes.js';
+import { performanceRouter } from './routes/performance.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -29,5 +31,7 @@ app.use('/api/v1/organizations', organizationsRouter);
 app.use('/api/v1/registry', registryRouter);
 app.use('/api/v1/operations', operationsRouter);
 app.use('/api/v1/cargo', cargoRouter);
+app.use('/api/v1/marine-services', marineServicesRouter);
+app.use('/api/v1/performance', performanceRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);

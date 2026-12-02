@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { apiRequest, type OrganizationSummary } from './lib/api';
 import { CargoWorkspace } from './CargoWorkspace';
+import { MarineServicesWorkspace } from './MarineServicesWorkspace';
+import { PortPerformanceWorkspace } from './PortPerformanceWorkspace';
 
 type Item = { _id:string; id?:string; name?:string; code?:string; number?:string; reference?:string; status?:string; role?:string; isoType?:string; imo?:string; portId?:string; terminalId?:string; capacity?:number; zone?:string; yardSlotId?:string; eta?:string; vesselId?:string };
 type PageData = { items:Item[]; pagination?:{total:number} };
@@ -9,6 +11,8 @@ const stamp=(value:Date)=>new Date(value.getTime()-value.getTimezoneOffset()*600
 
 export function OperationsWorkspace({organization,token,onBack}:{organization:OrganizationSummary;token:string;onBack:()=>void}) {
  const [showCargo,setShowCargo]=useState(false);
+ const [showMarineServices,setShowMarineServices]=useState(false);
+ const [showPerformance,setShowPerformance]=useState(false);
  const base=`/operations/${organization.id}`;
  const registry=`/registry/${organization.id}`;
  const [vessels,setVessels]=useState<Item[]>([]),[ports,setPorts]=useState<Item[]>([]),[terminals,setTerminals]=useState<Item[]>([]),[berths,setBerths]=useState<Item[]>([]);
@@ -34,9 +38,11 @@ export function OperationsWorkspace({organization,token,onBack}:{organization:Or
  async function assign(containerId:string,yardSlotId:string){await submit(base+`/containers/${containerId}/yard-assignment`,{yardSlotId});}
  async function transitionCall(callId:string,status:'arrived'|'berthed'|'departed'|'cancelled'){setBusy(true);setMessage('');try{await apiRequest(base+`/vessel-calls/${callId}/status`,{method:'PATCH',body:JSON.stringify({status})},token);await load();setMessage('Vessel call status updated.');}catch(e){setMessage(e instanceof Error?e.message:'Could not update vessel call');}finally{setBusy(false);}}
  if(showCargo) return <CargoWorkspace organization={organization} token={token} onBack={()=>setShowCargo(false)}/>;
+ if(showMarineServices) return <MarineServicesWorkspace organization={organization} token={token} onBack={()=>setShowMarineServices(false)}/>;
+ if(showPerformance) return <PortPerformanceWorkspace organization={organization} token={token} onBack={()=>setShowPerformance(false)}/>;
  return <main className="workspace-shell operations-shell">
   <nav className="topbar"><a className="brand" href="/"><span className="brand-mark">P</span><span>PORT<span className="brand-accent">IQ</span></span></a><div className="user-menu"><button className="secondary-button" onClick={onBack}>Organizations</button><span>{organization.name}</span></div></nav>
-  <section className="workspace-hero"><button className="secondary-button" onClick={()=>setShowCargo(true)}>Open cargo & intelligence workspace</button><p className="eyebrow">MILESTONE 4 · VESSEL CALLS & YARD</p><h1>Port operations,<br/><em>in motion.</em></h1><p className="auth-copy">Coordinate berth windows, container inventory, yard capacity and auditable gate movements for this organization.</p></section>
+  <section className="workspace-hero"><div className="call-actions"><button className="secondary-button" onClick={()=>setShowCargo(true)}>Cargo & intelligence</button><button className="secondary-button" onClick={()=>setShowMarineServices(true)}>Marine services</button><button className="secondary-button" onClick={()=>setShowPerformance(true)}>Port performance</button></div><p className="eyebrow">MILESTONE 4 · VESSEL CALLS & YARD</p><h1>Port operations,<br/><em>in motion.</em></h1><p className="auth-copy">Coordinate berth windows, container inventory, yard capacity and auditable gate movements for this organization.</p></section>
   {message&&<p className="form-message" role="status">{message}</p>}
   <section className="metrics"><div><strong>{calls.length}</strong><span>Vessel calls</span></div><div><strong>{containers.length}</strong><span>Containers</span></div><div><strong>{slots.length}</strong><span>Yard slots</span></div><div><strong>{calls.filter(x=>x.status==='berthed').length}</strong><span>Currently berthed</span></div></section>
   <section className="operations-grid">
