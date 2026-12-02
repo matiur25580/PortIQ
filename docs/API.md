@@ -1,3 +1,33 @@
+# PortIQ API — Milestones 2–6
+
+All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
+
+## Cargo manifests & checkpoints — M5
+
+Base path: `/cargo/:organizationId`. Every route requires an authenticated active organization membership. Mutations require owner, admin or operations_manager. The organization scope is derived from membership, never request-body tenant data.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET/POST | `/manifests` | Search/list and create cargo manifests |
+| PATCH | `/manifests/:manifestId/status` | Advance draft → submitted → accepted → closed |
+| GET/POST | `/manifests/:manifestId/checkpoints` | Read and append chronological custody/location events |
+| POST | `/manifests/:manifestId/inspections` | Record pass/fail/conditional inspection outcome and findings |
+| POST | `/manifests/:manifestId/documents` | Register evidence metadata and opaque storage reference |
+
+Manifest creation validates linked vessel calls and every container against the same organization. Checkpoints are append-only through the API; event time must be later than the latest event for that manifest. Evidence metadata requires a SHA-256 digest, bounded file size and caller-provided storage reference. This API does not upload or serve document bytes.
+
+List query parameters: `q`, `status`, `page` (1-based) and `limit` (1–100).
+
+## Operations overview — M6
+
+`GET /cargo/:organizationId/overview` returns a generated-at timestamp and organization-scoped aggregates for cargo manifest counts/weight by status, checkpoint counts by type, inspection outcomes, container counts by status, active vessel calls and evidence metadata count. It is a deterministic operational summary, not a forecast or autonomous recommendation.
+
+## Boundaries
+
+No live carrier/customs/TOS integration, live cargo tracking, binary document upload/storage, electronic bills of lading, customs clearance, automated inspection decisions, predictive analytics or regulatory certification.
+
+---
+
 # PortIQ API — Milestones 2–4
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
