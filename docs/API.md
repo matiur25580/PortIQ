@@ -1,4 +1,4 @@
-# PortIQ API — Milestones 2–6
+# PortIQ API — Milestones 2–8
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
 
@@ -17,6 +17,22 @@ Base path: `/cargo/:organizationId`. Every route requires an authenticated activ
 Manifest creation validates linked vessel calls and every container against the same organization. Checkpoints are append-only through the API; event time must be later than the latest event for that manifest. Evidence metadata requires a SHA-256 digest, bounded file size and caller-provided storage reference. This API does not upload or serve document bytes.
 
 List query parameters: `q`, `status`, `page` (1-based) and `limit` (1–100).
+
+## Marine service coordination — M7
+
+Base path: `/marine-services/:organizationId`. All routes require authentication and active organization membership; writes require owner, admin or operations_manager.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET/POST | `/orders` | List and create vessel-linked marine service orders |
+| PATCH | `/orders/:orderId/status` | Advance requested → confirmed → in_progress → completed, or cancel before execution |
+| GET | `/orders/:orderId/events` | Read actor-attributed append-only status events |
+
+Supported services: pilotage, tug, mooring, unmooring, bunkering, waste collection, cargo handling and other. Service windows must fit the vessel-call ETA/ETD window. Active orders for the same provider cannot overlap. Every status transition records its actor, timestamp and optional note.
+
+## Port performance intelligence — M8
+
+`GET /performance/:organizationId/overview?from=ISO_DATE&to=ISO_DATE` returns a tenant-scoped reporting period, vessel-call totals, departed/active calls, average turnaround hours, estimated berth hours, marine service totals, completion rate, average completion hours and service-type breakdown. The default reporting period is the preceding 30 days. The end must be later than the start. Metrics are deterministic summaries of persisted records, not forecasts, rankings or regulatory determinations.
 
 ## Operations overview — M6
 
