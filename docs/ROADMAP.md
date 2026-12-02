@@ -47,4 +47,4 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [x] Bound reporting period with validated start/end parameters
 - [x] Expose performance workspace in the operations UI
 - [x] Keep outputs deterministic and explicitly non-predictive
-- [ ] Database-backed tenant-boundary and aggregate integration tests
+- [x] Database-backed tenant-boundary and aggregate integration tests for marine services and performance reporting
