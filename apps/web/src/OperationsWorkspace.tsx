@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { apiRequest, type OrganizationSummary } from './lib/api';
+import { CargoWorkspace } from './CargoWorkspace';
 
 type Item = { _id:string; id?:string; name?:string; code?:string; number?:string; reference?:string; status?:string; role?:string; isoType?:string; imo?:string; portId?:string; terminalId?:string; capacity?:number; zone?:string; yardSlotId?:string; eta?:string; vesselId?:string };
 type PageData = { items:Item[]; pagination?:{total:number} };
 const stamp=(value:Date)=>new Date(value.getTime()-value.getTimezoneOffset()*60000).toISOString().slice(0,16);
 
 export function OperationsWorkspace({organization,token,onBack}:{organization:OrganizationSummary;token:string;onBack:()=>void}) {
+ const [showCargo,setShowCargo]=useState(false);
  const base=`/operations/${organization.id}`;
  const registry=`/registry/${organization.id}`;
  const [vessels,setVessels]=useState<Item[]>([]),[ports,setPorts]=useState<Item[]>([]),[terminals,setTerminals]=useState<Item[]>([]),[berths,setBerths]=useState<Item[]>([]);
  const [calls,setCalls]=useState<Item[]>([]),[containers,setContainers]=useState<Item[]>([]),[slots,setSlots]=useState<Item[]>([]);
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ if(showCargo) return <CargoWorkspace organization={organization} token={token} onBack={()=>setShowCargo(false)}/>;
  const [call,setCall]=useState({vesselId:'',portId:'',terminalId:'',berthId:'',reference:'',eta:stamp(new Date()),etd:stamp(new Date(Date.now()+6*3600000))});
  const [container,setContainer]=useState({number:'',isoType:'22G1',owner:'',grossWeightKg:'0'});
  const [slot,setSlot]=useState({portId:'',terminalId:'',code:'',zone:'',capacity:'1'});
@@ -33,7 +36,7 @@ export function OperationsWorkspace({organization,token,onBack}:{organization:Or
  async function transitionCall(callId:string,status:'arrived'|'berthed'|'departed'|'cancelled'){setBusy(true);setMessage('');try{await apiRequest(base+`/vessel-calls/${callId}/status`,{method:'PATCH',body:JSON.stringify({status})},token);await load();setMessage('Vessel call status updated.');}catch(e){setMessage(e instanceof Error?e.message:'Could not update vessel call');}finally{setBusy(false);}}
  return <main className="workspace-shell operations-shell">
   <nav className="topbar"><a className="brand" href="/"><span className="brand-mark">P</span><span>PORT<span className="brand-accent">IQ</span></span></a><div className="user-menu"><button className="secondary-button" onClick={onBack}>Organizations</button><span>{organization.name}</span></div></nav>
-  <section className="workspace-hero"><p className="eyebrow">MILESTONE 4 · VESSEL CALLS & YARD</p><h1>Port operations,<br/><em>in motion.</em></h1><p className="auth-copy">Coordinate berth windows, container inventory, yard capacity and auditable gate movements for this organization.</p></section>
+  <section className="workspace-hero"><button className="secondary-button" onClick={()=>setShowCargo(true)}>Open cargo & intelligence workspace</button><p className="eyebrow">MILESTONE 4 · VESSEL CALLS & YARD</p><h1>Port operations,<br/><em>in motion.</em></h1><p className="auth-copy">Coordinate berth windows, container inventory, yard capacity and auditable gate movements for this organization.</p></section>
   {message&&<p className="form-message" role="status">{message}</p>}
   <section className="metrics"><div><strong>{calls.length}</strong><span>Vessel calls</span></div><div><strong>{containers.length}</strong><span>Containers</span></div><div><strong>{slots.length}</strong><span>Yard slots</span></div><div><strong>{calls.filter(x=>x.status==='berthed').length}</strong><span>Currently berthed</span></div></section>
   <section className="operations-grid">
