@@ -1,0 +1,5 @@
+import mongoose,{Schema,model,type Model,type Types} from 'mongoose';
+export interface CargoInspectionDocument {organizationId:Types.ObjectId;manifestId:Types.ObjectId;result:'pass'|'fail'|'conditional';inspectionType:string;findings:string;inspectedAt:Date;inspectedBy:Types.ObjectId}
+const schema=new Schema<CargoInspectionDocument>({organizationId:{type:Schema.Types.ObjectId,ref:'Organization',required:true,index:true},manifestId:{type:Schema.Types.ObjectId,ref:'CargoManifest',required:true},result:{type:String,enum:['pass','fail','conditional'],required:true},inspectionType:{type:String,required:true,trim:true,maxlength:80},findings:{type:String,required:true,trim:true,maxlength:2000},inspectedAt:{type:Date,required:true},inspectedBy:{type:Schema.Types.ObjectId,ref:'User',required:true}},{timestamps:true,versionKey:false});
+schema.index({organizationId:1,manifestId:1,inspectedAt:-1});
+export const CargoInspection:Model<CargoInspectionDocument>=(mongoose.models.CargoInspection as Model<CargoInspectionDocument>|undefined)??model<CargoInspectionDocument>('CargoInspection',schema);
