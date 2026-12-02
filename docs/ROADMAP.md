@@ -10,6 +10,7 @@
 | M6 — Intelligence & hardening | Organization-level operational aggregates, cargo/inspection/container breakdowns, traceable evidence counts and security boundaries | Complete |
 | M7 — Marine service coordination | Tenant-scoped pilotage, tug, mooring and terminal service orders, provider schedule conflict prevention, validated lifecycle and append-only status events | Implemented; CI/review pending |
 | M8 — Port performance intelligence | Deterministic vessel turnaround, berth-hour and marine-service completion scorecards with bounded reporting periods | Implemented; CI/review pending |
+| M9 — Operational query guardrails | Literal-text search across registry, vessel-call and cargo lists; bounded reporting windows and explicit date-boundary validation | Implemented; CI/review pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -48,3 +49,12 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [x] Expose performance workspace in the operations UI
 - [x] Keep outputs deterministic and explicitly non-predictive
 - [x] Database-backed tenant-boundary and aggregate integration tests for marine services and performance reporting
+
+
+## M9 acceptance criteria
+- [x] Escape regular-expression metacharacters in user-provided search terms so list search behaves as literal text
+- [x] Require both reporting-period boundaries when either custom boundary is supplied
+- [x] Reject reversed and greater-than-366-day performance reporting windows before database aggregation
+- [x] Add unit and route-validation regression tests for the new guardrails
+- [ ] Complete exact-head CI and operational review
+

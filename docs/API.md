@@ -1,4 +1,4 @@
-# PortIQ API — Milestones 2–8
+# PortIQ API — Milestones 2–9
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
 
@@ -32,7 +32,11 @@ Supported services: pilotage, tug, mooring, unmooring, bunkering, waste collecti
 
 ## Port performance intelligence — M8
 
-`GET /performance/:organizationId/overview?from=ISO_DATE&to=ISO_DATE` returns a tenant-scoped reporting period, vessel-call totals, departed/active calls, average turnaround hours, estimated berth hours, marine service totals, completion rate, average completion hours and service-type breakdown. The default reporting period is the preceding 30 days. The end must be later than the start. Metrics are deterministic summaries of persisted records, not forecasts, rankings or regulatory determinations.
+`GET /performance/:organizationId/overview?from=ISO_DATE&to=ISO_DATE` returns a tenant-scoped reporting period, vessel-call totals, departed/active calls, average turnaround hours, estimated berth hours, marine service totals, completion rate, average completion hours and service-type breakdown. The default reporting period is the preceding 30 days. When either custom boundary is supplied, both `from` and `to` are required; `to` must be later than `from`, and the requested period cannot exceed 366 days. Metrics are deterministic summaries of persisted records, not forecasts, rankings or regulatory determinations.
+
+## Operational query guardrails — M9
+
+Registry, vessel-call and cargo list search terms are escaped and treated as literal text; regular-expression metacharacters do not expand the search pattern. Performance reporting requires paired custom date boundaries and rejects periods longer than 366 days before running database aggregations.
 
 ## Operations overview — M6
 

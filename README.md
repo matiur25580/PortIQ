@@ -27,6 +27,9 @@ Web: http://localhost:5173 · API: http://localhost:4000
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
+## M9 operational query guardrails
+User-provided list search terms are treated as literal text rather than regular expressions. Custom performance reporting periods require both boundaries and are limited to 366 days to keep aggregation work bounded.
+
 ## M7–M8 operations
 Marine service orders are managed under `/api/v1/marine-services/:organizationId/orders`; port performance summaries are available at `/api/v1/performance/:organizationId/overview`. See [API documentation](./docs/API.md) and [delivery roadmap](./docs/ROADMAP.md) for route contracts and limitations.
 
