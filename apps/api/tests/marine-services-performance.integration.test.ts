@@ -30,7 +30,8 @@ async function vesselCall(actor:Actor,reference:string,status:'berthed'|'departe
  const port=await Port.create({organizationId:actor.organizationId,code:'PORT-'+reference,name:'Integration Port',country:'India',timezone:'Asia/Kolkata',status:'active'});
  const terminal=await Terminal.create({organizationId:actor.organizationId,portId:port._id,code:'TERM-'+reference,name:'Container Terminal',terminalType:'container',status:'active'});
  const berth=await Berth.create({organizationId:actor.organizationId,portId:port._id,terminalId:terminal._id,code:'BERTH-'+reference,name:'Berth '+reference,lengthMeters:300,maxDraftMeters:14,status:'available'});
- const ship=await Vessel.create({organizationId:actor.organizationId,name:'Integration Vessel '+reference,imo:'IMO1234'+reference.slice(-3).padStart(3,'0'),vesselType:'container',flag:'India',lengthMeters:220,beamMeters:32,maxDraftMeters:12,status:'active'});
+ const imo=reference==='CALL-A'?'IMO1234567':reference==='CALL-B'?'IMO1234568':'IMO1234569';
+ const ship=await Vessel.create({organizationId:actor.organizationId,name:'Integration Vessel '+reference,imo,vesselType:'container',flag:'India',lengthMeters:220,beamMeters:32,maxDraftMeters:12,status:'active'});
  return VesselCall.create({organizationId:actor.organizationId,vesselId:ship._id,portId:port._id,terminalId:terminal._id,berthId:berth._id,reference,eta,etd,ata:actualStart,atd:actualEnd,status});
 }
 describe('marine service coordination and port performance MongoDB integration',()=>{
