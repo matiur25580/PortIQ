@@ -38,7 +38,6 @@ describe('PortIQ M7-M8 database integration',()=>{
   const outsiderToken=await register('portiq-outsider@example.test');
   const organizationId=await createOrganization(ownerToken,'Harbour Operations','harbour-operations');
   const organization=new mongoose.Types.ObjectId(organizationId);
-  const userId=new mongoose.Types.ObjectId((await User.findOne({email:'portiq-owner@example.test'}).select('_id').lean())!._id);
   const now=new Date('2026-11-20T00:00:00.000Z');
   const activeCall=await VesselCall.create({organizationId:organization,vesselId:new mongoose.Types.ObjectId(),portId:new mongoose.Types.ObjectId(),terminalId:new mongoose.Types.ObjectId(),berthId:new mongoose.Types.ObjectId(),reference:'CALL-ACTIVE',eta:new Date('2026-11-20T01:00:00.000Z'),etd:new Date('2026-11-20T08:00:00.000Z'),status:'berthed'});
   await VesselCall.create({organizationId:organization,vesselId:new mongoose.Types.ObjectId(),portId:new mongoose.Types.ObjectId(),terminalId:new mongoose.Types.ObjectId(),berthId:new mongoose.Types.ObjectId(),reference:'CALL-DEPARTED',eta:new Date('2026-11-20T09:00:00.000Z'),etd:new Date('2026-11-20T12:00:00.000Z'),ata:new Date('2026-11-20T09:10:00.000Z'),atd:new Date('2026-11-20T12:10:00.000Z'),status:'departed'});
@@ -64,6 +63,5 @@ describe('PortIQ M7-M8 database integration',()=>{
   expect(report.body.data.marineServices.completionRate).toBe(100);
   expect((await request(app).get(base+'/orders').set('Authorization',`Bearer ${outsiderToken}`)).status).toBe(404);
   expect((await request(app).get(`/api/v1/performance/${organizationId}/overview`).set('Authorization',`Bearer ${outsiderToken}`)).status).toBe(404);
-  expect(userId.toString()).toBeTruthy();
  });
 });
