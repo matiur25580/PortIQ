@@ -108,3 +108,7 @@ List query parameters: `q`, `status`, `page` (1-based), and `limit` (1–100). T
 Port fields: code, name, country, optional UN/LOCODE, timezone and status. Terminal fields: parent port, code, name, type and status. Berth fields: parent port and terminal, code, name, length and maximum draft in metres, status. Vessel fields: name, IMO, optional MMSI/call sign, type, flag and dimensions in metres.
 
 Writes validate referenced parent resources inside the same organization. Compound unique indexes enforce tenant-level port/terminal/berth codes and vessel IMO/MMSI identifiers. No live AIS, vessel-call, berth-reservation, customs or regulatory integration is included.
+
+## Cargo exception oversight intelligence — M12
+
+`GET /cargo/:organizationId/exceptions/oversight` returns tenant-scoped lifecycle counts, critical active cases, and a bounded list of the oldest unresolved cases. An exception is flagged stale when it remains `submitted` or `rework_required` more than seven days after creation. The report includes an `asOf` timestamp and whole-day age for each listed case. Results are limited to the 50 oldest stale cases. This is an internal workflow-age signal, not a customs hold, cargo condition assessment, safety determination or regulatory deadline.
