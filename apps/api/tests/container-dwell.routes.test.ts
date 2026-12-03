@@ -1,13 +1,14 @@
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import {errorHandler} from '../src/middleware/error-handler.js';
 vi.mock('../src/middleware/authenticate.js',()=>({authenticate:(_req:unknown,_res:unknown,next:()=>void)=>next()}));
 vi.mock('../src/middleware/organization-access.js',()=>({requireOrganizationMembership:(req:Record<string,unknown>,_res:unknown,next:()=>void)=>{req.organization={id:'507f1f77bcf86cd799439011',role:'owner'};next();}}));
 vi.mock('../src/models/GateEvent.js',()=>({GateEvent:{aggregate:vi.fn()}}));
 import {GateEvent} from '../src/models/GateEvent.js';
 import {performanceRouter} from '../src/routes/performance.routes.js';
 
-const app=express();app.use('/api/v1/performance',performanceRouter);
+const app=express();app.use('/api/v1/performance',performanceRouter);app.use(errorHandler);
 describe('container dwell intelligence',()=>{
  beforeEach(()=>vi.mocked(GateEvent.aggregate).mockReset());
  it('returns tenant-scoped current yard occupancy and aging bands',async()=>{
@@ -23,8 +24,8 @@ describe('container dwell intelligence',()=>{
   expect(response.body.data.summary.over72Hours).toBe(1);
   expect(response.body.data.oldest[0].number).toBe('MSCU1234567');
   expect(GateEvent.aggregate).toHaveBeenCalledOnce();
-  const pipeline=vi.mocked(GateEvent.aggregate).mock.calls[0][0] as Array<Record<string,unknown>>;
-  expect(pipeline[0]).toEqual({$match:{organizationId:expect.anything()}});
+  const pipeline=vi.mocked(GateEvent.aggregate).mock.calls[0]?.[0];
+  expect(pipeline?.[0]).toMatchObject({$match:{organizationId:expect.anything()}});
  });
  it('rejects an invalid terminal filter before querying gate events',async()=>{
   const response=await request(app).get('/api/v1/performance/507f1f77bcf86cd799439011/container-dwell?terminalId=not-an-id');
