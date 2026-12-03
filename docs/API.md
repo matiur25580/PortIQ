@@ -42,6 +42,12 @@ Registry, vessel-call and cargo list search terms are escaped and treated as lit
 
 `GET /cargo/:organizationId/overview` returns a generated-at timestamp and organization-scoped aggregates for cargo manifest counts/weight by status, checkpoint counts by type, inspection outcomes, container counts by status, active vessel calls and evidence metadata count. It is a deterministic operational summary, not a forecast or autonomous recommendation.
 
+## Container dwell intelligence — M10
+
+`GET /performance/:organizationId/container-dwell?terminalId=<id>&limit=25` returns current in-terminal container count, average/maximum dwell, aging bands (under 24 hours, 24 to under 72 hours, and 72 hours or more), terminal/zone breakdown, and the oldest-container review queue. The latest append-only gate event determines whether a container is currently inside. The optional terminal filter must be a valid ObjectId and `limit` is bounded to 1–100. All container, yard-slot and terminal lookups are organization-scoped.
+
+The report is based on recorded gate events; it is not a demurrage invoice, customs hold, live location feed or automated terminal instruction.
+
 ## Boundaries
 
 No live carrier/customs/TOS integration, live cargo tracking, binary document upload/storage, electronic bills of lading, customs clearance, automated inspection decisions, predictive analytics or regulatory certification.
