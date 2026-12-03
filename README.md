@@ -52,4 +52,13 @@ Registry writes are limited to owners, admins and operations managers. Terminal 
 
 ## Boundaries
 No live AIS/port-authority integration, carrier/TOS integration, customs clearance, real-time IoT telemetry or automated regulatory decision is represented. This is operational software, not a substitute for official port systems or regulatory processes.
-\n\n## M10 — Container dwell-time & yard aging intelligence\n- Read-only current-yard occupancy derived from each container's latest recorded gate event.\n- Average/maximum dwell and under-24h, 24–72h and 72h+ aging bands.\n- Terminal/zone breakdown and bounded oldest-container review queue.\n- Tenant-scoped aggregation across gate events, containers, yard slots and terminals.\n- No demurrage invoice, customs decision, live terminal feed or automated movement instruction.\n\nSee [Milestone 10 container dwell intelligence](docs/milestone-10-container-dwell-intelligence.md).\n
+
+
+## M10 — Container dwell-time & yard aging intelligence
+- Read-only current-yard occupancy derived from each container's latest recorded gate event.
+- Average/maximum dwell and under-24h, 24–72h and 72h+ aging bands.
+- Terminal/zone breakdown and bounded oldest-container review queue.
+- Tenant-scoped aggregation across gate events, containers, yard slots and terminals.
+- No demurrage invoice, customs decision, live terminal feed or automated movement instruction.
+
+See [Milestone 10 container dwell intelligence](docs/milestone-10-container-dwell-intelligence.md).
