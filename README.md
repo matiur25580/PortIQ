@@ -62,3 +62,7 @@ No live AIS/port-authority integration, carrier/TOS integration, customs clearan
 - No demurrage invoice, customs decision, live terminal feed or automated movement instruction.
 
 See [Milestone 10 container dwell intelligence](docs/milestone-10-container-dwell-intelligence.md).
+
+
+## M11 — Cargo exception resolution governance
+Tenant-scoped manifest discrepancy cases cover damage, shortage, documentation and seal-mismatch categories. Managers review submitted cases independently; cases can be resolved or returned for rework, with submitter-only resubmission and append-only actor-attributed history. This is internal workflow governance, not customs clearance, cargo release, inventory mutation or claim settlement.
