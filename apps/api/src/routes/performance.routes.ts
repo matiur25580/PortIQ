@@ -40,7 +40,7 @@ performanceRouter.get('/:organizationId/container-dwell',async(req,res,next)=>{t
   {$lookup:{from:'terminals',let:{terminalId:'$yardSlot.terminalId'},pipeline:[{$match:{$expr:{$and:[{$eq:['$_id','$$terminalId']},{$eq:['$organizationId',organizationId]}]}}},{$project:{name:1,code:1}}],as:'terminal'}},
   {$addFields:{dwellHours:{$divide:[{$subtract:[asOf,'$lastEventAt']},3600000]},terminalName:{$ifNull:[{$arrayElemAt:['$terminal.name',0]},'Unassigned']},terminalCode:{$ifNull:[{$arrayElemAt:['$terminal.code',0]},'']},zone:{$ifNull:['$yardSlot.zone','Unassigned']},slotCode:{$ifNull:['$yardSlot.code','Unassigned']}}},
   {$match:{dwellHours:{$gte:0}}}
- ] as Parameters<typeof GateEvent.aggregate>[0];
+ ] as NonNullable<Parameters<typeof GateEvent.aggregate>[0]>;
  if(query.terminalId)pipeline.push({$match:{'yardSlot.terminalId':new Types.ObjectId(query.terminalId)}});
  pipeline.push({$facet:{
   summary:[{$group:{_id:null,insideCount:{$sum:1},averageDwellHours:{$avg:'$dwellHours'},maximumDwellHours:{$max:'$dwellHours'},under24Hours:{$sum:{$cond:[{$lt:['$dwellHours',24]},1,0]}},between24And72Hours:{$sum:{$cond:[{$and:[{$gte:['$dwellHours',24]},{$lt:['$dwellHours',72]}]},1,0]}},over72Hours:{$sum:{$cond:[{$gte:['$dwellHours',72]},1,0]}}}},{$project:{_id:0,insideCount:1,averageDwellHours:{$round:['$averageDwellHours',2]},maximumDwellHours:{$round:['$maximumDwellHours',2]},under24Hours:1,between24And72Hours:1,over72Hours:1}}],
