@@ -10,7 +10,7 @@
 | M6 — Intelligence & hardening | Organization-level operational aggregates, cargo/inspection/container breakdowns, traceable evidence counts and security boundaries | Complete |
 | M7 — Marine service coordination | Tenant-scoped pilotage, tug, mooring and terminal service orders, provider schedule conflict prevention, validated lifecycle and append-only status events | Implemented; CI/review pending |
 | M8 — Port performance intelligence | Deterministic vessel turnaround, berth-hour and marine-service completion scorecards with bounded reporting periods | Implemented; CI/review pending |
-| M9 — Operational query guardrails | Literal-text search across registry, vessel-call and cargo lists; bounded reporting windows and explicit date-boundary validation | Complete |
+| M9 — Operational query guardrails & cargo release authorization | Literal-text search, bounded reporting windows, evidence-gated manifest release and reasoned revocation | Complete |
 | M10 — Container dwell intelligence | Current yard occupancy, dwell aging bands, terminal/zone exposure and oldest-container review queue | Implemented; CI/review pending |
 
 ## M5 acceptance criteria
@@ -69,3 +69,10 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [x] Add read-only operations workspace and API documentation
 - [x] Add route tests for summary, empty state, tenant pipeline, and query bounds
 - [ ] Complete exact-head CI and operational review
+
+### M9 cargo release acceptance criteria
+- [x] Authorize only accepted manifests with a latest passing inspection
+- [x] Require bill-of-lading and packing-list evidence metadata before release
+- [x] Enforce one release per manifest and organization-unique release references
+- [x] Record actor-attributed authorization and reasoned revocation events
+- [x] Preserve tenant-scoped APIs, UI status and integration coverage
