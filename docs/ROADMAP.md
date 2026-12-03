@@ -11,7 +11,8 @@
 | M7 — Marine service coordination | Tenant-scoped pilotage, tug, mooring and terminal service orders, provider schedule conflict prevention, validated lifecycle and append-only status events | Implemented; CI/review pending |
 | M8 — Port performance intelligence | Deterministic vessel turnaround, berth-hour and marine-service completion scorecards with bounded reporting periods | Implemented; CI/review pending |
 | M9 — Operational query guardrails & cargo release authorization | Literal-text search, bounded reporting windows, evidence-gated manifest release and reasoned revocation | Complete |
-| M10 — Container dwell intelligence | Current yard occupancy, dwell aging bands, terminal/zone exposure and oldest-container review queue | Implemented; CI/review pending |
+| M10 — Container dwell intelligence | Current yard occupancy, dwell aging bands, terminal/zone exposure and oldest-container review queue | Complete |
+| M11 — Cargo exception resolution governance | Manifest-linked discrepancy cases, independent review, corrective resubmission and append-only decision history | In progress; CI/review pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -76,3 +77,17 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [x] Enforce one release per manifest and organization-unique release references
 - [x] Record actor-attributed authorization and reasoned revocation events
 - [x] Preserve tenant-scoped APIs, UI status and integration coverage
+
+
+## M11 acceptance criteria
+- [x] Create tenant-scoped exception cases linked to a manifest with organization-unique references
+- [x] Validate category, severity, description and requested corrective action
+- [x] Enforce manager-only case creation and decisions, with server-derived tenant identity
+- [x] Prevent submitters from reviewing their own exceptions
+- [x] Support submitted, rework-required and resolved decisions with conditional state updates
+- [x] Allow only the original submitter to resubmit a rework-required case, with a bounded resubmission count
+- [x] Record actor-attributed append-only lifecycle events
+- [x] Provide bounded list API, React exception workspace, schema tests and API documentation
+- [ ] Complete exact-head CI and operational review
+
+M11 is internal exception governance only. It does not issue customs decisions, authorize cargo release, change inventory, settle claims, or certify cargo condition.
