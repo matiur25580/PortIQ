@@ -12,6 +12,7 @@ import { Container } from '../models/Container.js';
 import { YardSlot } from '../models/YardSlot.js';
 import { GateEvent } from '../models/GateEvent.js';
 import { AppError } from '../utils/AppError.js';
+import { escapeRegexLiteral } from '../utils/escape-regex-literal.js';
 
 export const operationsRouter = Router();
 operationsRouter.use(authenticate);
@@ -39,7 +40,7 @@ const slotInput=z.object({
 async function list<T>(res:Response,model:Model<T>,organizationId:string,query:z.infer<typeof pageSchema>,fields:string[]){
  const filter:Record<string,unknown>={organizationId};
  if(query.status)filter.status=query.status;
- if(query.q)filter.$or=fields.map(field=>({[field]:{$regex:query.q,$options:'i'}}));
+ if(query.q){const term=escapeRegexLiteral(query.q);filter.$or=fields.map(field=>({[field]:{$regex:term,$options:'i'}}));}
  const [items,total]=await Promise.all([model.find(filter as never).sort({createdAt:-1,_id:1}).skip((query.page-1)*query.limit).limit(query.limit).lean(),model.countDocuments(filter as never)]);
  res.json({data:{items,pagination:{page:query.page,limit:query.limit,total,pages:Math.ceil(total/query.limit)}}});
 }

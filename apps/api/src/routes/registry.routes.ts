@@ -8,6 +8,7 @@ import { Terminal } from '../models/Terminal.js';
 import { Berth } from '../models/Berth.js';
 import { Vessel } from '../models/Vessel.js';
 import { AppError } from '../utils/AppError.js';
+import { escapeRegexLiteral } from '../utils/escape-regex-literal.js';
 
 export const registryRouter = Router();
 registryRouter.use(authenticate);
@@ -50,7 +51,7 @@ const querySchema=z.object({
 async function list<T>(res:Response, model:Model<T>, organizationId:string, query:z.infer<typeof querySchema>, fields:string[], extra:Record<string,unknown>={}) {
  const filter:Record<string,unknown>={organizationId,...extra};
  if(query.status) filter.status=query.status;
- if(query.q) filter.$or=fields.map(field=>({[field]:{$regex:query.q,$options:'i'}}));
+ if(query.q){const term=escapeRegexLiteral(query.q);filter.$or=fields.map(field=>({[field]:{$regex:term,$options:'i'}}));}
  const [items,total]=await Promise.all([
   model.find(filter).sort({name:1,_id:1}).skip((query.page-1)*query.limit).limit(query.limit).lean(),
   model.countDocuments(filter)

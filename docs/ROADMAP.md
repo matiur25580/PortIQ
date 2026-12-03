@@ -10,6 +10,9 @@
 | M6 — Intelligence & hardening | Organization-level operational aggregates, cargo/inspection/container breakdowns, traceable evidence counts and security boundaries | Complete |
 | M7 — Marine service coordination | Tenant-scoped pilotage, tug, mooring and terminal service orders, provider schedule conflict prevention, validated lifecycle and append-only status events | Implemented; CI/review pending |
 | M8 — Port performance intelligence | Deterministic vessel turnaround, berth-hour and marine-service completion scorecards with bounded reporting periods | Implemented; CI/review pending |
+| M9 — Operational query guardrails & cargo release authorization | Literal-text search, bounded reporting windows, evidence-gated manifest release and reasoned revocation | Complete |
+| M10 — Container dwell intelligence | Current yard occupancy, dwell aging bands, terminal/zone exposure and oldest-container review queue | Complete |
+| M11 — Cargo exception resolution governance | Manifest-linked discrepancy cases, independent review, corrective resubmission and append-only decision history | In progress; CI/review pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -47,4 +50,44 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [x] Bound reporting period with validated start/end parameters
 - [x] Expose performance workspace in the operations UI
 - [x] Keep outputs deterministic and explicitly non-predictive
-- [ ] Database-backed tenant-boundary and aggregate integration tests
+- [x] Database-backed tenant-boundary and aggregate integration tests for marine services and performance reporting
+
+
+## M9 acceptance criteria
+- [x] Escape regular-expression metacharacters in user-provided search terms so list search behaves as literal text
+- [x] Require both reporting-period boundaries when either custom boundary is supplied
+- [x] Reject reversed and greater-than-366-day performance reporting windows before database aggregation
+- [x] Add unit and route-validation regression tests for the new guardrails
+- [ ] Complete exact-head CI and operational review
+
+
+## M10 acceptance criteria
+- [x] Derive current terminal occupancy from the latest append-only gate event per container
+- [x] Scope gate events, containers, yard slots and terminals to the active organization
+- [x] Calculate average/maximum dwell and under-24h, 24–72h and 72h+ aging bands
+- [x] Provide terminal/zone breakdown and bounded oldest-container review list
+- [x] Validate terminal filters and result limits before aggregation
+- [x] Add read-only operations workspace and API documentation
+- [x] Add route tests for summary, empty state, tenant pipeline, and query bounds
+- [ ] Complete exact-head CI and operational review
+
+### M9 cargo release acceptance criteria
+- [x] Authorize only accepted manifests with a latest passing inspection
+- [x] Require bill-of-lading and packing-list evidence metadata before release
+- [x] Enforce one release per manifest and organization-unique release references
+- [x] Record actor-attributed authorization and reasoned revocation events
+- [x] Preserve tenant-scoped APIs, UI status and integration coverage
+
+
+## M11 acceptance criteria
+- [x] Create tenant-scoped exception cases linked to a manifest with organization-unique references
+- [x] Validate category, severity, description and requested corrective action
+- [x] Enforce manager-only case creation and decisions, with server-derived tenant identity
+- [x] Prevent submitters from reviewing their own exceptions
+- [x] Support submitted, rework-required and resolved decisions with conditional state updates
+- [x] Allow only the original submitter to resubmit a rework-required case, with a bounded resubmission count
+- [x] Record actor-attributed append-only lifecycle events
+- [x] Provide bounded list API, React exception workspace, schema tests and API documentation
+- [ ] Complete exact-head CI and operational review
+
+M11 is internal exception governance only. It does not issue customs decisions, authorize cargo release, change inventory, settle claims, or certify cargo condition.

@@ -1,4 +1,4 @@
-# PortIQ API — Milestones 2–8
+# PortIQ API — Milestones 2–9
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
 
@@ -32,11 +32,34 @@ Supported services: pilotage, tug, mooring, unmooring, bunkering, waste collecti
 
 ## Port performance intelligence — M8
 
-`GET /performance/:organizationId/overview?from=ISO_DATE&to=ISO_DATE` returns a tenant-scoped reporting period, vessel-call totals, departed/active calls, average turnaround hours, estimated berth hours, marine service totals, completion rate, average completion hours and service-type breakdown. The default reporting period is the preceding 30 days. The end must be later than the start. Metrics are deterministic summaries of persisted records, not forecasts, rankings or regulatory determinations.
+`GET /performance/:organizationId/overview?from=ISO_DATE&to=ISO_DATE` returns a tenant-scoped reporting period, vessel-call totals, departed/active calls, average turnaround hours, estimated berth hours, marine service totals, completion rate, average completion hours and service-type breakdown. The default reporting period is the preceding 30 days. When either custom boundary is supplied, both `from` and `to` are required; `to` must be later than `from`, and the requested period cannot exceed 366 days. Metrics are deterministic summaries of persisted records, not forecasts, rankings or regulatory determinations.
+
+## Operational query guardrails — M9
+
+Registry, vessel-call and cargo list search terms are escaped and treated as literal text; regular-expression metacharacters do not expand the search pattern. Performance reporting requires paired custom date boundaries and rejects periods longer than 366 days before running database aggregations.
 
 ## Operations overview — M6
 
 `GET /cargo/:organizationId/overview` returns a generated-at timestamp and organization-scoped aggregates for cargo manifest counts/weight by status, checkpoint counts by type, inspection outcomes, container counts by status, active vessel calls and evidence metadata count. It is a deterministic operational summary, not a forecast or autonomous recommendation.
+
+## Container dwell intelligence — M10
+
+`GET /performance/:organizationId/container-dwell?terminalId=<id>&limit=25` returns current in-terminal container count, average/maximum dwell, aging bands (under 24 hours, 24 to under 72 hours, and 72 hours or more), terminal/zone breakdown, and the oldest-container review queue. The latest append-only gate event determines whether a container is currently inside. The optional terminal filter must be a valid ObjectId and `limit` is bounded to 1–100. All container, yard-slot and terminal lookups are organization-scoped.
+
+The report is based on recorded gate events; it is not a demurrage invoice, customs hold, live location feed or automated terminal instruction.
+
+## Cargo exception resolution governance — M11
+
+Base path: `/cargo/:organizationId` (same authenticated membership and tenant context as the cargo register). Manager roles create exceptions and make review decisions; the original submitter cannot review their own case.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET/POST | `/exceptions` | List bounded tenant-scoped cases and submit a manifest-linked exception |
+| POST | `/exceptions/:exceptionId/decision` | Independently resolve or request rework with a reasoned note |
+| POST | `/exceptions/:exceptionId/resubmit` | Let the original submitter resubmit a rework-required case |
+| GET | `/exceptions/:exceptionId/events` | Read actor-attributed append-only lifecycle history |
+
+Cases use organization-unique references, validated category/severity, conditional state transitions and a maximum of 20 resubmissions. This is internal exception governance only; it does not issue customs decisions, authorize cargo release, mutate inventory, settle claims or certify cargo condition.
 
 ## Boundaries
 

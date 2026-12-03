@@ -27,6 +27,9 @@ Web: http://localhost:5173 · API: http://localhost:4000
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
+## M9 — Operational query guardrails & cargo release authorization
+User-provided list search terms are treated as literal text rather than regular expressions. Custom performance reporting periods require both boundaries and are limited to 366 days. Cargo release authorization requires an accepted manifest, latest passing inspection, bill-of-lading and packing-list evidence metadata; authorization and reasoned revocation are append-only, tenant-scoped records.
+
 ## M7–M8 operations
 Marine service orders are managed under `/api/v1/marine-services/:organizationId/orders`; port performance summaries are available at `/api/v1/performance/:organizationId/overview`. See [API documentation](./docs/API.md) and [delivery roadmap](./docs/ROADMAP.md) for route contracts and limitations.
 
@@ -50,6 +53,19 @@ Registry writes are limited to owners, admins and operations managers. Terminal 
 ## Boundaries
 No live AIS/port-authority integration, carrier/TOS integration, customs clearance, real-time IoT telemetry or automated regulatory decision is represented. This is operational software, not a substitute for official port systems or regulatory processes.
 
+
+## M10 — Container dwell-time & yard aging intelligence
+- Read-only current-yard occupancy derived from each container's latest recorded gate event.
+- Average/maximum dwell and under-24h, 24–72h and 72h+ aging bands.
+- Terminal/zone breakdown and bounded oldest-container review queue.
+- Tenant-scoped aggregation across gate events, containers, yard slots and terminals.
+- No demurrage invoice, customs decision, live terminal feed or automated movement instruction.
+
+See [Milestone 10 container dwell intelligence](docs/milestone-10-container-dwell-intelligence.md).
+
+
+## M11 — Cargo exception resolution governance
+Tenant-scoped manifest discrepancy cases cover damage, shortage, documentation and seal-mismatch categories. Managers review submitted cases independently; cases can be resolved or returned for rework, with submitter-only resubmission and append-only actor-attributed history. This is internal workflow governance, not customs clearance, cargo release, inventory mutation or claim settlement.
 
 ---
 
