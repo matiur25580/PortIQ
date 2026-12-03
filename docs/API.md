@@ -48,6 +48,19 @@ Registry, vessel-call and cargo list search terms are escaped and treated as lit
 
 The report is based on recorded gate events; it is not a demurrage invoice, customs hold, live location feed or automated terminal instruction.
 
+## Cargo exception resolution governance — M11
+
+Base path: `/cargo/:organizationId` (same authenticated membership and tenant context as the cargo register). Manager roles create exceptions and make review decisions; the original submitter cannot review their own case.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET/POST | `/exceptions` | List bounded tenant-scoped cases and submit a manifest-linked exception |
+| POST | `/exceptions/:exceptionId/decision` | Independently resolve or request rework with a reasoned note |
+| POST | `/exceptions/:exceptionId/resubmit` | Let the original submitter resubmit a rework-required case |
+| GET | `/exceptions/:exceptionId/events` | Read actor-attributed append-only lifecycle history |
+
+Cases use organization-unique references, validated category/severity, conditional state transitions and a maximum of 20 resubmissions. This is internal exception governance only; it does not issue customs decisions, authorize cargo release, mutate inventory, settle claims or certify cargo condition.
+
 ## Boundaries
 
 No live carrier/customs/TOS integration, live cargo tracking, binary document upload/storage, electronic bills of lading, customs clearance, automated inspection decisions, predictive analytics or regulatory certification.
