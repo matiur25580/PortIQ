@@ -101,3 +101,19 @@ M11 is internal exception governance only. It does not issue customs decisions, 
 - [x] Add deterministic age/status calculation tests and responsive workspace metrics
 - [x] Document the reporting boundary and avoid implying customs/safety decisions
 - [ ] Complete exact-head CI and operational review
+
+
+## M13 acceptance criteria — Cargo delivery reconciliation
+- [x] Schedule tenant-scoped delivery cases only against accepted manifests with active release authorization
+- [x] Derive expected package count and consignee from the server-side manifest
+- [x] Enforce one delivery per manifest and organization-scoped unique delivery references
+- [x] Capture final handover timestamp, package count, recipient identity and safe evidence metadata
+- [x] Deterministically classify complete, partial, late/over-delivered and consignee-mismatch handovers
+- [x] Require independent reasoned review for non-complete handovers
+- [x] Use conditional state/version updates to reject stale writes
+- [x] Record actor-attributed delivery and review events
+- [x] Add bounded API, operations workspace, policy tests and API/workflow documentation
+- [ ] Add MongoDB-backed tenant-isolation, event-consistency and concurrent-review integration tests
+- [ ] Add multi-user browser workflow tests and transactional outbox/transaction hardening
+
+M13 is internal delivery reconciliation only. It does not integrate with carriers, track live locations, issue customs decisions, initiate payments, upload binary evidence or guarantee legal proof of delivery.
