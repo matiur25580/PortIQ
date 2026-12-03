@@ -13,6 +13,7 @@ import { registryRouter } from './routes/registry.routes.js';
 import { operationsRouter } from './routes/operations.routes.js';
 import { cargoRouter } from './routes/cargo.routes.js';
 import { cargoExceptionsRouter } from './routes/cargo-exceptions.routes.js';
+import { cargoDeliveriesRouter } from './routes/cargo-deliveries.routes.js';
 import { marineServicesRouter } from './routes/marine-services.routes.js';
 import { performanceRouter } from './routes/performance.routes.js';
 
@@ -33,6 +34,7 @@ app.use('/api/v1/registry', registryRouter);
 app.use('/api/v1/operations', operationsRouter);
 app.use('/api/v1/cargo', cargoRouter);
 app.use('/api/v1/cargo', cargoExceptionsRouter);
+app.use('/api/v1/cargo', cargoDeliveriesRouter);
 app.use('/api/v1/marine-services', marineServicesRouter);
 app.use('/api/v1/performance', performanceRouter);
 app.use(notFoundHandler);
