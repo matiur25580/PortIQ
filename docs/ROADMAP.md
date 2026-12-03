@@ -91,3 +91,13 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [ ] Complete exact-head CI and operational review
 
 M11 is internal exception governance only. It does not issue customs decisions, authorize cargo release, change inventory, settle claims, or certify cargo condition.
+
+
+## M12 acceptance criteria
+- [x] Provide tenant-scoped lifecycle counts for cargo exception cases
+- [x] Flag submitted/rework-required cases older than a fixed seven-day age threshold
+- [x] Surface critical active cases and a bounded oldest-stale review queue
+- [x] Keep the report read-only and derive tenant scope from authenticated membership
+- [x] Add deterministic age/status calculation tests and responsive workspace metrics
+- [x] Document the reporting boundary and avoid implying customs/safety decisions
+- [ ] Complete exact-head CI and operational review
