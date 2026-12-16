@@ -14,21 +14,29 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NODE_ENV: test
-      MONGODB_URI: mongodb://127.0.0.1:27017/portiq_test
+      MONGODB_URI: mongodb://127.0.0.1:27017/portiq_test?replicaSet=rs0
       ACCESS_TOKEN_SECRET: ci-only-portiq-integration-secret-not-for-production-123
-    services:
-      mongodb:
-        image: mongo:8
-        ports:
-          - 27017:27017
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Start MongoDB replica set
+        run: |
+          docker run --detach --name portiq-mongodb --network host mongo:8 mongod --replSet rs0 --bind_ip_all
+          for attempt in $(seq 1 30); do
+            if docker exec portiq-mongodb mongosh --quiet --eval "db.adminCommand({ ping: 1 }).ok" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec portiq-mongodb mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: '127.0.0.1:27017'}]})"
+          for attempt in $(seq 1 30); do
+            if docker exec portiq-mongodb mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs portiq-mongodb
+          exit 1
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -45,22 +53,33 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Stop MongoDB
+        if: always()
+        run: docker rm --force portiq-mongodb || true
 
   docker-runtime:
     runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:8
-        ports:
-          - 27017:27017
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Start MongoDB replica set
+        run: |
+          docker run --detach --name portiq-mongodb --network host mongo:8 mongod --replSet rs0 --bind_ip_all
+          for attempt in $(seq 1 30); do
+            if docker exec portiq-mongodb mongosh --quiet --eval "db.adminCommand({ ping: 1 }).ok" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec portiq-mongodb mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: '127.0.0.1:27017'}]})"
+          for attempt in $(seq 1 30); do
+            if docker exec portiq-mongodb mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs portiq-mongodb
+          exit 1
       - name: Build API image
         run: docker build --tag portiq-api:ci .
       - name: Run API container
@@ -69,7 +88,7 @@ jobs:
             --env NODE_ENV=test \
             --env API_PORT=4000 \
             --env WEB_ORIGIN=http://localhost:5173 \
-            --env MONGODB_URI=mongodb://127.0.0.1:27017/portiq_ci \
+            --env MONGODB_URI=mongodb://127.0.0.1:27017/portiq_ci?replicaSet=rs0 \
             portiq-api:ci
       - name: Verify container liveness and database readiness
         run: |
@@ -91,6 +110,8 @@ jobs:
       - name: Show container logs on failure
         if: failure()
         run: docker logs portiq-api || true
-      - name: Stop API container
+      - name: Stop containers
         if: always()
-        run: docker rm --force portiq-api || true
+        run: |
+          docker rm --force portiq-api || true
+          docker rm --force portiq-mongodb || true

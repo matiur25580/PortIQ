@@ -113,3 +113,7 @@ The 12 vertically arranged panels below are **illustrative dashboard mockups**, 
 
 ## Roadmap and readiness
 The milestone sections above describe documented implementation. Future candidates include external port-call/AIS adapters, event-driven telemetry ingestion, stronger concurrent berth reservation guarantees, observability and disaster-recovery exercises. These are not represented as delivered. PortIQ is an operational planning aid, not a source of official port authority, customs or navigation decisions.
+
+
+## M14 — Transactional delivery audit integrity (in progress)
+Cargo delivery scheduling, handover and independent review now use a MongoDB transaction so each delivery state change and its append-only audit event commit or roll back together. Manifest acceptance and active release authorization are re-read inside the scheduling transaction. Transactions use snapshot reads and majority write concern; local Docker Compose and CI start a single-node MongoDB replica set for integration/runtime verification. See [M14 implementation and verification notes](docs/ROADMAP.md#m14-acceptance-criteria).

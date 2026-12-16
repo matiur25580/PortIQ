@@ -129,3 +129,8 @@ Base path: `/cargo/:organizationId`. Every route requires an authenticated activ
 Expected package count and consignee are copied from the server-side manifest. Complete handovers are recorded directly; partial, late, over-delivered or recipient-mismatch handovers require an independent reasoned review. Evidence references accept approved opaque storage schemes only; this API does not upload file bytes or provide legal proof-of-delivery guarantees.
 
 **Integrity follow-up:** delivery state updates and event appends are currently separate database writes. A process failure between them can leave state without its corresponding event. MongoDB-backed tenant-isolation, concurrent-review and transaction/outbox failure-path tests remain required before production use. See [M13 workflow and integrity notes](./m13-cargo-delivery-reconciliation.md).
+
+
+## M14 transactional integrity
+
+Cargo delivery scheduling, handover and independent review persist the delivery document and its corresponding immutable event in a single MongoDB transaction. The scheduling transaction rechecks manifest acceptance and active release authorization. Transactions use snapshot read concern and majority write concern; the API requires MongoDB replica-set or sharded-cluster topology for these endpoints. The local Compose stack and CI use a single-node replica set. A standalone MongoDB server is not supported for M14 delivery writes. See [M14 acceptance criteria](./ROADMAP.md#m14-acceptance-criteria).

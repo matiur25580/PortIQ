@@ -17,6 +17,9 @@ import {CargoDocument} from '../src/models/CargoDocument.js';
 import {Container} from '../src/models/Container.js';
 import {CargoRelease} from '../src/models/CargoRelease.js';
 import {CargoReleaseEvent} from '../src/models/CargoReleaseEvent.js';
+import {CargoDelivery} from '../src/models/CargoDelivery.js';
+import {CargoDeliveryEvent} from '../src/models/CargoDeliveryEvent.js';
+import {withCargoDeliveryTransaction} from '../src/cargo-delivery-transaction.js';
 
 const password='PortIQ-Integration-Password-2026';
 async function register(email:string){
@@ -31,11 +34,11 @@ async function createOrganization(token:string,name:string,slug:string){
 }
 beforeAll(async()=>{
  await mongoose.connect(env.MONGODB_URI,{serverSelectionTimeoutMS:10000});
- await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),VesselCall.init(),MarineServiceOrder.init(),MarineServiceEvent.init(),CargoManifest.init(),CargoCheckpoint.init(),CargoInspection.init(),CargoDocument.init(),Container.init(),CargoRelease.init(),CargoReleaseEvent.init()]);
+ await Promise.all([User.init(),Organization.init(),Membership.init(),RefreshSession.init(),VesselCall.init(),MarineServiceOrder.init(),MarineServiceEvent.init(),CargoManifest.init(),CargoCheckpoint.init(),CargoInspection.init(),CargoDocument.init(),Container.init(),CargoRelease.init(),CargoReleaseEvent.init(),CargoDelivery.init(),CargoDeliveryEvent.init()]);
 });
 beforeEach(async()=>{
  await mongoose.connection.dropDatabase();
- await Promise.all([User.syncIndexes(),Organization.syncIndexes(),Membership.syncIndexes(),RefreshSession.syncIndexes(),VesselCall.syncIndexes(),MarineServiceOrder.syncIndexes(),MarineServiceEvent.syncIndexes(),CargoManifest.syncIndexes(),CargoCheckpoint.syncIndexes(),CargoInspection.syncIndexes(),CargoDocument.syncIndexes(),Container.syncIndexes(),CargoRelease.syncIndexes(),CargoReleaseEvent.syncIndexes()]);
+ await Promise.all([User.syncIndexes(),Organization.syncIndexes(),Membership.syncIndexes(),RefreshSession.syncIndexes(),VesselCall.syncIndexes(),MarineServiceOrder.syncIndexes(),MarineServiceEvent.syncIndexes(),CargoManifest.syncIndexes(),CargoCheckpoint.syncIndexes(),CargoInspection.syncIndexes(),CargoDocument.syncIndexes(),Container.syncIndexes(),CargoRelease.syncIndexes(),CargoReleaseEvent.syncIndexes(),CargoDelivery.syncIndexes(),CargoDeliveryEvent.syncIndexes()]);
 });
 afterAll(async()=>{await mongoose.disconnect();});
 
@@ -166,5 +169,33 @@ describe('PortIQ M7-M8 database integration',()=>{
   expect(outsider.status).toBe(404);
   expect(await CargoRelease.countDocuments({organizationId:organizationId,manifestId})).toBe(1);
  });
+ it('atomically commits delivery transitions with audit events and rolls both back on event validation failure',async()=>{
+  const organizationId=new mongoose.Types.ObjectId();
+  const deliveryId=new mongoose.Types.ObjectId();
+  const manifestId=new mongoose.Types.ObjectId();
+  const releaseId=new mongoose.Types.ObjectId();
+  const actorId=new mongoose.Types.ObjectId();
+  const [delivery]=await CargoDelivery.create([{_id:deliveryId,organizationId,manifestId,releaseId,reference:'M14-ATOMIC-001',appointmentAt:new Date('2027-11-20T10:00:00.000Z'),expectedPackages:20,expectedRecipientName:'Harbour Importers',status:'scheduled',createdBy:actorId,version:1}]);
+  await expect(withCargoDeliveryTransaction(async(session)=>{
+   const updated=await CargoDelivery.findOneAndUpdate({_id:delivery._id,organizationId,status:'scheduled',version:1},{$set:{status:'handed_over',classification:'completed'},$inc:{version:1}},{new:true,session,runValidators:true});
+   expect(updated).not.toBeNull();
+   await CargoDeliveryEvent.create([{organizationId,deliveryId:delivery._id,actorId,action:'invalid_action' as never,note:'This invalid event must abort the transaction.',version:2}],{session});
+  })).rejects.toThrow();
+  const rolledBack=await CargoDelivery.findById(delivery._id).lean();
+  expect(rolledBack?.status).toBe('scheduled');
+  expect(rolledBack?.version).toBe(1);
+  expect(await CargoDeliveryEvent.countDocuments({organizationId,deliveryId:delivery._id})).toBe(0);
+
+  const committed=await withCargoDeliveryTransaction(async(session)=>{
+   const updated=await CargoDelivery.findOneAndUpdate({_id:delivery._id,organizationId,status:'scheduled',version:1},{$set:{status:'handed_over',classification:'completed'},$inc:{version:1}},{new:true,session,runValidators:true});
+   expect(updated).not.toBeNull();
+   await CargoDeliveryEvent.create([{organizationId,deliveryId:delivery._id,actorId,action:'handed_over',note:'Delivery handover persisted atomically with its event.',version:2}],{session});
+   return updated;
+  });
+  expect(committed?.version).toBe(2);
+  expect((await CargoDelivery.findById(delivery._id).lean())?.status).toBe('handed_over');
+  expect(await CargoDeliveryEvent.countDocuments({organizationId,deliveryId:delivery._id,version:2})).toBe(1);
+ });
+
 
 });
