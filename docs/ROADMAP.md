@@ -6,13 +6,16 @@
 | M2 — Identity & tenancy | Authentication, organizations, memberships, RBAC, tenant isolation | Complete |
 | M3 — Port & vessel registry | Port, terminal, berth and vessel records | Complete |
 | M4 — Vessel calls & yard | Vessel calls, berth scheduling, container/yard/gate operations | Complete |
-| M5 — Cargo & checkpoints | Tenant-scoped cargo manifests, container linkage, chronological shipment checkpoints, inspection outcomes and evidence metadata | Implemented; CI/review pending |
-| M6 — Intelligence & hardening | Organization-level operational aggregates, cargo/inspection/container breakdowns, traceable evidence counts and security boundaries | Complete |
-| M7 — Marine service coordination | Tenant-scoped pilotage, tug, mooring and terminal service orders, provider schedule conflict prevention, validated lifecycle and append-only status events | Implemented; CI/review pending |
-| M8 — Port performance intelligence | Deterministic vessel turnaround, berth-hour and marine-service completion scorecards with bounded reporting periods | Implemented; CI/review pending |
+| M5 — Cargo & checkpoints | Tenant-scoped cargo manifests, container linkage, chronological shipment checkpoints, inspection outcomes and evidence metadata | Implemented; database-backed tenant-isolation tests remain a follow-up |
+| M6 — Intelligence & hardening | Organization-level operational aggregates, cargo/inspection/container breakdowns, traceable evidence counts and security boundaries | Implemented; production security review remains a follow-up |
+| M7 — Marine service coordination | Tenant-scoped pilotage, tug, mooring and terminal service orders, provider schedule conflict prevention, validated lifecycle and append-only status events | Complete |
+| M8 — Port performance intelligence | Deterministic vessel turnaround, berth-hour and marine-service completion scorecards with bounded reporting periods | Complete |
 | M9 — Operational query guardrails & cargo release authorization | Literal-text search, bounded reporting windows, evidence-gated manifest release and reasoned revocation | Complete |
 | M10 — Container dwell intelligence | Current yard occupancy, dwell aging bands, terminal/zone exposure and oldest-container review queue | Complete |
-| M11 — Cargo exception resolution governance | Manifest-linked discrepancy cases, independent review, corrective resubmission and append-only decision history | In progress; CI/review pending |
+| M11 — Cargo exception resolution governance | Manifest-linked discrepancy cases, independent review, corrective resubmission and append-only decision history | Complete |
+
+| M12 — Cargo exception oversight intelligence | Tenant-scoped stale-case aging, critical-case visibility and bounded oldest-unresolved review queue | Complete |
+| M13 — Cargo delivery reconciliation | Release-linked delivery scheduling, handover classification, independent discrepancy review and actor-attributed history | Implemented; transactional and database-backed integration hardening pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -58,7 +61,8 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [x] Require both reporting-period boundaries when either custom boundary is supplied
 - [x] Reject reversed and greater-than-366-day performance reporting windows before database aggregation
 - [x] Add unit and route-validation regression tests for the new guardrails
-- [ ] Complete exact-head CI and operational review
+- [x] Cumulative main-branch CI passes at the current repository head
+- [ ] Complete operational review and production security validation
 
 
 ## M10 acceptance criteria
@@ -69,7 +73,8 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [x] Validate terminal filters and result limits before aggregation
 - [x] Add read-only operations workspace and API documentation
 - [x] Add route tests for summary, empty state, tenant pipeline, and query bounds
-- [ ] Complete exact-head CI and operational review
+- [x] Cumulative main-branch CI passes at the current repository head
+- [ ] Complete operational review and production hardening
 
 ### M9 cargo release acceptance criteria
 - [x] Authorize only accepted manifests with a latest passing inspection
@@ -88,7 +93,8 @@ No carrier/customs/terminal operating system integration, live cargo tracking, d
 - [x] Allow only the original submitter to resubmit a rework-required case, with a bounded resubmission count
 - [x] Record actor-attributed append-only lifecycle events
 - [x] Provide bounded list API, React exception workspace, schema tests and API documentation
-- [ ] Complete exact-head CI and operational review
+- [x] Cumulative main-branch CI passes at the current repository head
+- [ ] Complete operational review and production hardening
 
 M11 is internal exception governance only. It does not issue customs decisions, authorize cargo release, change inventory, settle claims, or certify cargo condition.
 
@@ -100,7 +106,8 @@ M11 is internal exception governance only. It does not issue customs decisions, 
 - [x] Keep the report read-only and derive tenant scope from authenticated membership
 - [x] Add deterministic age/status calculation tests and responsive workspace metrics
 - [x] Document the reporting boundary and avoid implying customs/safety decisions
-- [ ] Complete exact-head CI and operational review
+- [x] Cumulative main-branch CI passes at the current repository head
+- [ ] Complete operational review and production hardening
 
 
 ## M13 acceptance criteria — Cargo delivery reconciliation
@@ -114,6 +121,8 @@ M11 is internal exception governance only. It does not issue customs decisions, 
 - [x] Record actor-attributed delivery and review events
 - [x] Add bounded API, operations workspace, policy tests and API/workflow documentation
 - [ ] Add MongoDB-backed tenant-isolation, event-consistency and concurrent-review integration tests
-- [ ] Add multi-user browser workflow tests and transactional outbox/transaction hardening
+- [ ] Add multi-user browser workflow tests
+- [ ] Make delivery state changes and audit-event persistence atomic with a MongoDB replica-set transaction or transactional outbox
+- [ ] Run concurrent-review and process-failure integration tests against the same persistence guarantees
 
 M13 is internal delivery reconciliation only. It does not integrate with carriers, track live locations, issue customs decisions, initiate payments, upload binary evidence or guarantee legal proof of delivery.
