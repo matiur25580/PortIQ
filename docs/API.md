@@ -1,4 +1,4 @@
-# PortIQ API — Milestones 2–9
+# PortIQ API — Milestones 2–13
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
 
@@ -112,3 +112,20 @@ Writes validate referenced parent resources inside the same organization. Compou
 ## Cargo exception oversight intelligence — M12
 
 `GET /cargo/:organizationId/exceptions/oversight` returns tenant-scoped lifecycle counts, critical active cases, and a bounded list of the oldest unresolved cases. An exception is flagged stale when it remains `submitted` or `rework_required` more than seven days after creation. The report includes an `asOf` timestamp and whole-day age for each listed case. Results are limited to the 50 oldest stale cases. This is an internal workflow-age signal, not a customs hold, cargo condition assessment, safety determination or regulatory deadline.
+
+
+## Cargo delivery reconciliation — M13
+
+Base path: `/cargo/:organizationId`. Every route requires an authenticated active organization membership; mutations require owner, admin or operations_manager. Tenant scope is derived from membership, never from request-body organization data.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/deliveries?page=&limit=&status=&classification=` | Bounded tenant-scoped delivery register (maximum 50) |
+| POST | `/deliveries` | Schedule against an accepted manifest and active release authorization |
+| GET | `/deliveries/:deliveryId` | Read delivery details and ordered event history |
+| POST | `/deliveries/:deliveryId/handover` | Record package count, recipient identity, handover time and optional opaque evidence reference |
+| PATCH | `/deliveries/:deliveryId/review` | Independently accept, dispute or request correction with rationale and expected version |
+
+Expected package count and consignee are copied from the server-side manifest. Complete handovers are recorded directly; partial, late, over-delivered or recipient-mismatch handovers require an independent reasoned review. Evidence references accept approved opaque storage schemes only; this API does not upload file bytes or provide legal proof-of-delivery guarantees.
+
+**Integrity follow-up:** delivery state updates and event appends are currently separate database writes. A process failure between them can leave state without its corresponding event. MongoDB-backed tenant-isolation, concurrent-review and transaction/outbox failure-path tests remain required before production use. See [M13 workflow and integrity notes](./m13-cargo-delivery-reconciliation.md).
