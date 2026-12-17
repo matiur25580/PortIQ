@@ -23,6 +23,8 @@ React 19, TypeScript, Vite; Node.js 22+, Express 5, TypeScript; MongoDB/Mongoose
 - **M13 — Cargo delivery reconciliation:** release-linked delivery scheduling, recipient/package reconciliation and independent review of discrepancies.
 - **M14 — Transactional delivery audit integrity:** delivery state transitions and append-only events commit or roll back together using MongoDB transactions.
 - **M15 — Concurrent review integrity:** simultaneous independent review attempts are protected by transactional compare-and-set updates; only one reviewer can commit a given delivery version.
+- **M16 — Production readiness & security hardening:** fail-fast production configuration, safe cookie/error handling and graceful shutdown; deployment-specific operator validation remains.
+- **M17 — Operational resilience & observability:** request correlation IDs, privacy-conscious structured request logs and process-local Prometheus HTTP/process metrics.
 
 ## Local development
 1. Use Node.js 22+ and npm 10+.
@@ -71,6 +73,9 @@ See [Milestone 10 container dwell intelligence](docs/milestone-10-container-dwel
 
 ## M11–M12 — Cargo exception governance and oversight
 Tenant-scoped manifest discrepancy cases cover damage, shortage, documentation and seal-mismatch categories. Managers review submitted cases independently; cases can be resolved or returned for rework, with submitter-only resubmission and append-only actor-attributed history. The oversight report surfaces stale and critical active cases using a fixed age threshold. These are internal workflow signals, not customs clearance, cargo release, inventory mutation, claim settlement or safety determinations.
+
+## M16–M17 — Production operations
+M16 adds production configuration guards, safe cookie/error handling and bounded graceful shutdown. M17 adds request IDs and a Prometheus-compatible metrics endpoint at `GET /api/v1/metrics`, with route-template labels and process uptime/memory gauges. Metrics are process-local; secure ingress, external collection, alerting, backups, failover and independent security validation remain deployment/operator responsibilities. See [M16 production readiness](docs/milestone-16-production-readiness.md), [M17 operational resilience](docs/milestone-17-operational-resilience-observability.md) and [delivery roadmap](docs/ROADMAP.md).
 
 ## M13–M15 — Cargo delivery integrity
 M13 schedules delivery only against an accepted manifest and active release, derives consignee/package expectations server-side, captures handover metadata and requires independent reasoned review for discrepancies. M14 wraps scheduling, handover and review state/event writes in MongoDB transactions. M15 exercises two concurrent reviewers submitting the same expected version and verifies one successful state transition, one conflict response, one committed review event and tenant-isolated reads. See [M13 workflow and API details](docs/m13-cargo-delivery-reconciliation.md) and [delivery roadmap](docs/ROADMAP.md).
