@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const metricsToken = 'test-metrics-access-token-with-at-least-32-chars';
+const { metricsToken } = vi.hoisted(() => ({ metricsToken: 'test-metrics-access-token-with-at-least-32-chars' }));
 vi.mock('../src/config/env.js', () => ({
   env: { NODE_ENV: 'test', WEB_ORIGIN: 'http://localhost:5173', ACCESS_TOKEN_SECRET: 'test-secret-that-is-long-enough-for-jwt', ACCESS_TOKEN_TTL_SECONDS: 900, REFRESH_TOKEN_TTL_DAYS: 30, REFRESH_COOKIE_NAME: 'portiq_refresh', METRICS_ACCESS_TOKEN: metricsToken },
 }));
