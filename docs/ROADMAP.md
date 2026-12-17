@@ -139,7 +139,7 @@ M13 is internal delivery reconciliation only. It does not integrate with carrier
 - [x] Add a successful transaction integration assertion proving the state and event commit together
 - [x] Configure local Docker Compose and CI MongoDB instances as replica sets
 - [x] Verify exact-head typecheck, lint, complete test suite, build and Docker runtime in GitHub Actions (main commit `996e361c564a693d0e281c6bf41b635358f2cd98`; CI and CodeQL passed)
-- [ ] Add concurrent reviewer race tests and operational replica-set deployment validation
+- [x] Add concurrent reviewer race tests (M15)\n- [ ] Complete operational replica-set deployment validation
 
 M14 guarantees atomicity only for the delivery document and its event writes when MongoDB transactions are available. Production MongoDB must run as a replica set or sharded cluster; standalone MongoDB deployments are unsupported for these write paths. CI uses a single-node replica set and does not simulate production failover or multi-node quorum behavior.
 
