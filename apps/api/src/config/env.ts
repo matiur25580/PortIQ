@@ -42,6 +42,7 @@ export const envSchema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(300).max(3600).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
   REFRESH_COOKIE_NAME: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).default('portiq_refresh'),
+  METRICS_ACCESS_TOKEN: z.string().min(32).optional(),
 }).superRefine((values, context) => {
   let webOrigin: URL | undefined;
   try {
@@ -55,6 +56,9 @@ export const envSchema = z.object({
   }
 
   if (values.NODE_ENV === 'production') {
+    if (!values.METRICS_ACCESS_TOKEN) {
+      context.addIssue({ code: 'custom', path: ['METRICS_ACCESS_TOKEN'], message: 'A high-entropy METRICS_ACCESS_TOKEN is required in production' });
+    }
     if (productionSecretPlaceholders.has(values.ACCESS_TOKEN_SECRET)) {
       context.addIssue({ code: 'custom', path: ['ACCESS_TOKEN_SECRET'], message: 'A unique production ACCESS_TOKEN_SECRET must be configured' });
     }
