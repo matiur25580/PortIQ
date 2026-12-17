@@ -7,10 +7,10 @@ const productionSecretPlaceholders = new Set([
 ]);
 
 function hasReplicaSet(uri: string): boolean {
+  if (uri.startsWith('mongodb+srv://')) return true;
   try {
-    const normalized = uri.replace(/^mongodb(?:\+srv)?:\/\//, 'https://');
-    const parsed = new URL(normalized);
-    return parsed.searchParams.has('replicaSet') && Boolean(parsed.searchParams.get('replicaSet'));
+    const parsed = new URL(uri.replace(/^mongodb:\/\//, 'https://'));
+    return Boolean(parsed.searchParams.get('replicaSet'));
   } catch {
     return false;
   }
@@ -55,7 +55,7 @@ export const envSchema = z.object({
       context.addIssue({ code: 'custom', path: ['WEB_ORIGIN'], message: 'Production WEB_ORIGIN must use HTTPS' });
     }
     if (!hasReplicaSet(values.MONGODB_URI)) {
-      context.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'Production MongoDB must declare replicaSet because transactional workflows require a replica set or sharded cluster' });
+      context.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'Production MongoDB must use a replica set or sharded cluster for transactional workflows' });
     }
     if (!hasTls(values.MONGODB_URI)) {
       context.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'Production MongoDB connections must enable TLS (or use mongodb+srv)' });
