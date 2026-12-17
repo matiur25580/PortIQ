@@ -6,11 +6,16 @@ const productionSecretPlaceholders = new Set([
   'replace-with-a-random-secret-at-least-32-characters',
 ]);
 
+function normalizeMongoUri(uri: string): string {
+  if (uri.startsWith('mongodb+srv://')) return `https://${uri.slice('mongodb+srv://'.length)}`;
+  if (uri.startsWith('mongodb://')) return `https://${uri.slice('mongodb://'.length)}`;
+  return uri;
+}
+
 function hasReplicaSet(uri: string): boolean {
   if (uri.startsWith('mongodb+srv://')) return true;
   try {
-    const parsed = new URL(uri.replace(/^mongodb:\/\//, 'https://'));
-    return Boolean(parsed.searchParams.get('replicaSet'));
+    return Boolean(new URL(normalizeMongoUri(uri)).searchParams.get('replicaSet'));
   } catch {
     return false;
   }
@@ -18,8 +23,7 @@ function hasReplicaSet(uri: string): boolean {
 
 function hasTls(uri: string): boolean {
   try {
-    const normalized = uri.replace(/^mongodb(?:\\+srv)?:\\/\\//, 'https://');
-    const parsed = new URL(normalized);
+    const parsed = new URL(normalizeMongoUri(uri));
     if (uri.startsWith('mongodb+srv://')) {
       return parsed.searchParams.get('tls') !== 'false' && parsed.searchParams.get('ssl') !== 'false';
     }
