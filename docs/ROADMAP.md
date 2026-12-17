@@ -16,7 +16,7 @@
 
 | M12 — Cargo exception oversight intelligence | Tenant-scoped stale-case aging, critical-case visibility and bounded oldest-unresolved review queue | Complete |
 | M13 — Cargo delivery reconciliation | Release-linked delivery scheduling, handover classification, independent discrepancy review and actor-attributed history | Implemented; M14 adds transactional persistence and database-backed rollback verification |
-| M14 — Transactional delivery audit integrity | Atomic delivery state/event writes, transaction-safe authorization rechecks, replica-set integration and failure-path tests | Complete on main; exact-head CI passed |
+| M14 — Transactional delivery audit integrity | Atomic delivery state/event writes, transaction-safe authorization rechecks, replica-set integration and failure-path tests | Complete on main; exact-head CI passed |\n| M15 — Concurrent review integrity | Concurrent independent reviewer compare-and-set and tenant-isolated event history tests | Complete on main; exact-head CI passed |\n| M16 — Production readiness & security hardening | Fail-fast production configuration, safe cookie/error handling, graceful shutdown and operational readiness documentation | In progress; deployment-specific validation remains |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
