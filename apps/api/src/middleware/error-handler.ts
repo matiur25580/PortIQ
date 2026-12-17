@@ -10,7 +10,7 @@ export const notFoundHandler = (req: Request, res: Response): void => {
 };
 
 export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
-  if (error instanceof ZodError) {
+  if (ZodError && error instanceof ZodError) {
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
@@ -26,15 +26,15 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     : typeof error === 'object' && error !== null && 'statusCode' in error
       ? Number(error.statusCode)
       : 500;
-  const code = error instanceof AppError ? error.code : status >= 400 && status < 600 ? 'REQUEST_ERROR' : 'INTERNAL_ERROR';
-  const message = error instanceof Error ? error.message : 'Unexpected server error';
+  const validStatus = status >= 400 && status < 600 ? status : 500;
+  const code = error instanceof AppError ? error.code : validStatus >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR';
+  const message = error instanceof AppError
+    ? error.message
+    : env.NODE_ENV === 'production'
+      ? 'Request could not be completed'
+      : error instanceof Error ? error.message : 'Unexpected server error';
 
   if (env.NODE_ENV !== 'production') console.error(error);
 
-  res.status(status >= 400 && status < 600 ? status : 500).json({
-    error: {
-      code,
-      message: env.NODE_ENV === 'production' && status === 500 ? 'Internal server error' : message,
-    },
-  });
+  res.status(validStatus).json({ error: { code, message } });
 };
