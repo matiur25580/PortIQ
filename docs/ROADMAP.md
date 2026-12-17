@@ -17,6 +17,8 @@
 | M12 — Cargo exception oversight intelligence | Tenant-scoped stale-case aging, critical-case visibility and bounded oldest-unresolved review queue | Complete |
 | M13 — Cargo delivery reconciliation | Release-linked delivery scheduling, handover classification, independent discrepancy review and actor-attributed history | Implemented; M14 adds transactional persistence and database-backed rollback verification |
 | M14 — Transactional delivery audit integrity | Atomic delivery state/event writes, transaction-safe authorization rechecks, replica-set integration and failure-path tests | Complete on main; exact-head CI passed |
+| M15 — Concurrent review integrity | Concurrent independent reviewer compare-and-set and tenant-isolated event history tests | Complete on main; exact-head CI passed |
+| M16 — Production readiness & security hardening | Fail-fast production configuration, safe cookie/error handling, graceful shutdown and operational readiness documentation | In progress; deployment-specific validation remains |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -121,10 +123,10 @@ M11 is internal exception governance only. It does not issue customs decisions, 
 - [x] Use conditional state/version updates to reject stale writes
 - [x] Record actor-attributed delivery and review events
 - [x] Add bounded API, operations workspace, policy tests and API/workflow documentation
-- [ ] Add MongoDB-backed tenant-isolation, event-consistency and concurrent-review integration tests
+- [x] Add MongoDB-backed tenant-isolation and event-consistency integration tests (M5/M14 coverage)
 - [ ] Add multi-user browser workflow tests
-- [ ] Make delivery state changes and audit-event persistence atomic with a MongoDB replica-set transaction or transactional outbox
-- [ ] Run concurrent-review and process-failure integration tests against the same persistence guarantees
+- [x] Make delivery state changes and audit-event persistence atomic with MongoDB replica-set transactions (M14)
+- [x] Run concurrent-review and transaction rollback integration tests against the persistence guarantees (M14/M15)
 
 M13 is internal delivery reconciliation only. It does not integrate with carriers, track live locations, issue customs decisions, initiate payments, upload binary evidence or guarantee legal proof of delivery.
 
@@ -139,7 +141,6 @@ M13 is internal delivery reconciliation only. It does not integrate with carrier
 - [x] Add a successful transaction integration assertion proving the state and event commit together
 - [x] Configure local Docker Compose and CI MongoDB instances as replica sets
 - [x] Verify exact-head typecheck, lint, complete test suite, build and Docker runtime in GitHub Actions (main commit `996e361c564a693d0e281c6bf41b635358f2cd98`; CI and CodeQL passed)
-- [ ] Add concurrent reviewer race tests and operational replica-set deployment validation
 
 M14 guarantees atomicity only for the delivery document and its event writes when MongoDB transactions are available. Production MongoDB must run as a replica set or sharded cluster; standalone MongoDB deployments are unsupported for these write paths. CI uses a single-node replica set and does not simulate production failover or multi-node quorum behavior.
 
