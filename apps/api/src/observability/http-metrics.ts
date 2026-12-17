@@ -11,7 +11,7 @@ const routeTemplate = (req: Request): string => {
   const routePath = req.route?.path;
   if (!routePath) return 'unmatched';
   const path = Array.isArray(routePath) ? routePath.join('|') : routePath;
-  return String(path).slice(0, 160) || 'unmatched';
+  return `${req.baseUrl}${String(path)}`.slice(0, 160) || 'unmatched';
 };
 
 export const httpMetricsMiddleware: RequestHandler = (req, res, next) => {
