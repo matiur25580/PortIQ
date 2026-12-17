@@ -6,7 +6,14 @@ export function readRefreshCookie(req: Request): string | undefined {
   if (!cookieHeader) return undefined;
   const prefix = `${env.REFRESH_COOKIE_NAME}=`;
   const part = cookieHeader.split(';').map((value) => value.trim()).find((value) => value.startsWith(prefix));
-  return part ? decodeURIComponent(part.slice(prefix.length)) : undefined;
+  if (!part) return undefined;
+
+  try {
+    const token = decodeURIComponent(part.slice(prefix.length));
+    return token.length > 0 ? token : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function setRefreshCookie(res: Response, token: string): void {
