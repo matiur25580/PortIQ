@@ -111,3 +111,9 @@ The 12 vertically arranged panels below are **illustrative dashboard mockups**, 
 
 ## Roadmap and readiness
 Future candidates include external port-call/AIS adapters, event-driven telemetry ingestion, stronger concurrent berth reservation guarantees, observability and disaster-recovery exercises. These are not represented as delivered. PortIQ is an operational planning aid, not a source of official port authority, customs or navigation decisions.
+
+## Production readiness and security configuration
+
+The API now fails fast in production unless the browser origin uses HTTPS, the access-token secret is not a documented placeholder, and MongoDB uses TLS plus a replica set or sharded cluster (required by the transactional delivery workflows). Use a unique cookie name containing only letters, digits, underscores or hyphens. `WEB_ORIGIN` must be an origin only, without a path or query string. The local `.env.example` values are for development and must not be copied unchanged into production.
+
+The API drains HTTP connections during SIGINT/SIGTERM shutdown and applies generic production error messages to unexpected errors while retaining explicit, intentional `AppError` responses. Refresh-cookie parsing treats malformed percent-encoding as an absent cookie. These safeguards do not replace managed secret storage, HTTPS termination, distributed rate limiting, monitoring, backup/restore and failover exercises, external security review or deployment-specific validation. See [M16 production readiness](docs/milestone-16-production-readiness.md).
