@@ -15,7 +15,7 @@ describe('environment configuration', () => {
   });
 
   it('rejects production configuration without a metrics access token', () => {
-    const { METRICS_ACCESS_TOKEN: _metricsToken, ...withoutMetricsToken } = validProductionConfig;
+    const withoutMetricsToken = Object.fromEntries(Object.entries(validProductionConfig).filter(([key]) => key !== 'METRICS_ACCESS_TOKEN'));
     expect(envSchema.safeParse(withoutMetricsToken).success).toBe(false);
   });
 
