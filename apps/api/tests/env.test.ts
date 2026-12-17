@@ -42,6 +42,14 @@ describe('environment configuration', () => {
     expect(result.success).toBe(true);
   });
 
+  it('rejects mongodb+srv URIs that explicitly disable TLS', () => {
+    const result = envSchema.safeParse({
+      ...validProductionConfig,
+      MONGODB_URI: 'mongodb+srv://portiq:secret@cluster.example/portiq?tls=false',
+    });
+    expect(result.success).toBe(false);
+  });
+
   it('rejects WEB_ORIGIN values containing a path or query', () => {
     const result = envSchema.safeParse({
       ...validProductionConfig,
