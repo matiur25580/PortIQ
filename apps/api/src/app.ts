@@ -27,7 +27,14 @@ app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
-app.use(pinoHttp({\n  redact: ['req.headers.authorization', 'req.headers.cookie'],\n  genReqId: (_req, res) => {\n    const requestId = randomUUID();\n    res.setHeader('X-Request-Id', requestId);\n    return requestId;\n  },\n}));
+app.use(pinoHttp({
+  redact: ['req.headers.authorization', 'req.headers.cookie'],
+  genReqId: (_req, res) => {
+    const requestId = randomUUID();
+    res.setHeader('X-Request-Id', requestId);
+    return requestId;
+  },
+}));
 app.use(httpMetricsMiddleware);
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false }));
 app.get('/', (_req, res) => res.json({ data: { name: 'PortIQ API', version: '0.1.0' } }));
