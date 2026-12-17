@@ -21,6 +21,8 @@ React 19, TypeScript, Vite; Node.js 22+, Express 5, TypeScript; MongoDB/Mongoose
 - **M11 — Cargo exception governance:** independently reviewed manifest discrepancies, corrective resubmission and append-only decisions.
 - **M12 — Exception oversight intelligence:** stale-case aging, critical-case visibility and bounded review queues.
 - **M13 — Cargo delivery reconciliation:** release-linked delivery scheduling, recipient/package reconciliation and independent review of discrepancies.
+- **M14 — Transactional delivery audit integrity:** delivery state transitions and append-only events commit or roll back together using MongoDB transactions.
+- **M15 — Concurrent review integrity:** simultaneous independent review attempts are protected by transactional compare-and-set updates; only one reviewer can commit a given delivery version.
 
 ## Local development
 1. Use Node.js 22+ and npm 10+.
@@ -58,7 +60,6 @@ Registry writes are limited to owners, admins and operations managers. Terminal 
 ## Boundaries
 No live AIS/port-authority integration, carrier/TOS integration, customs clearance, real-time IoT telemetry or automated regulatory decision is represented. This is operational software, not a substitute for official port systems or regulatory processes.
 
-
 ## M10 — Container dwell-time & yard aging intelligence
 - Read-only current-yard occupancy derived from each container's latest recorded gate event.
 - Average/maximum dwell and under-24h, 24–72h and 72h+ aging bands.
@@ -68,14 +69,11 @@ No live AIS/port-authority integration, carrier/TOS integration, customs clearan
 
 See [Milestone 10 container dwell intelligence](docs/milestone-10-container-dwell-intelligence.md).
 
-
 ## M11–M12 — Cargo exception governance and oversight
 Tenant-scoped manifest discrepancy cases cover damage, shortage, documentation and seal-mismatch categories. Managers review submitted cases independently; cases can be resolved or returned for rework, with submitter-only resubmission and append-only actor-attributed history. The oversight report surfaces stale and critical active cases using a fixed age threshold. These are internal workflow signals, not customs clearance, cargo release, inventory mutation, claim settlement or safety determinations.
 
-## M13 — Cargo delivery reconciliation
-Delivery cases are scheduled only against accepted manifests with active release authorization. Expected package count and consignee are derived from the manifest; handovers record recipient identity, actual time, delivered quantity and opaque evidence metadata. Deterministic classifications route non-complete handovers to independent, reasoned review. M13 remains subject to database-backed tenant-isolation, concurrent-review and transactional event-consistency hardening before production use. See [M13 workflow and API details](docs/m13-cargo-delivery-reconciliation.md).
-
----
+## M13–M15 — Cargo delivery integrity
+M13 schedules delivery only against an accepted manifest and active release, derives consignee/package expectations server-side, captures handover metadata and requires independent reasoned review for discrepancies. M14 wraps scheduling, handover and review state/event writes in MongoDB transactions. M15 exercises two concurrent reviewers submitting the same expected version and verifies one successful state transition, one conflict response, one committed review event and tenant-isolated reads. See [M13 workflow and API details](docs/m13-cargo-delivery-reconciliation.md) and [delivery roadmap](docs/ROADMAP.md).
 
 ## Product brief and intended users
 PortIQ serves port authorities, terminal operators, harbor masters, vessel agents, yard planners, marine-service coordinators and logistics analysts. Its value is a shared, tenant-scoped operating picture across vessel calls, berth/yard coordination, cargo checkpoints and marine services.
@@ -85,7 +83,7 @@ PortIQ serves port authorities, terminal operators, harbor masters, vessel agent
 - **Terminal execution:** container registry, yard-slot assignment, gate-event chronology and custody references.
 - **Cargo governance:** manifest and checkpoint records, inspection workflows and operational summaries.
 - **Performance intelligence:** deterministic turnaround, berth-hour and service scorecards with explicit data boundaries.
-- **Platform governance:** organization membership, role checks, tenant isolation and append-only events.
+- **Platform governance:** organization membership, permissions, tenant isolation and append-only events.
 
 ## Architecture and quality
 React/TypeScript/Vite frontend, Node.js/Express/TypeScript API and MongoDB/Mongoose persistence. Zod validates configuration and request boundaries; Docker Compose supports local services. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` where defined. Review CI on the active branch before treating a change as validated.
@@ -112,8 +110,4 @@ The 12 vertically arranged panels below are **illustrative dashboard mockups**, 
 12. **Audit and access governance** — Tenant membership, permissions and actor-attributed events.
 
 ## Roadmap and readiness
-The milestone sections above describe documented implementation. Future candidates include external port-call/AIS adapters, event-driven telemetry ingestion, stronger concurrent berth reservation guarantees, observability and disaster-recovery exercises. These are not represented as delivered. PortIQ is an operational planning aid, not a source of official port authority, customs or navigation decisions.
-
-
-## M14 — Transactional delivery audit integrity (in progress)
-Cargo delivery scheduling, handover and independent review now use a MongoDB transaction so each delivery state change and its append-only audit event commit or roll back together. Manifest acceptance and active release authorization are re-read inside the scheduling transaction. Transactions use snapshot reads and majority write concern; local Docker Compose and CI start a single-node MongoDB replica set for integration/runtime verification. See [M14 implementation and verification notes](docs/ROADMAP.md#m14-acceptance-criteria).
+Future candidates include external port-call/AIS adapters, event-driven telemetry ingestion, stronger concurrent berth reservation guarantees, observability and disaster-recovery exercises. These are not represented as delivered. PortIQ is an operational planning aid, not a source of official port authority, customs or navigation decisions.
