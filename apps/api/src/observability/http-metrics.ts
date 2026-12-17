@@ -34,7 +34,7 @@ export const httpMetricsMiddleware: RequestHandler = (req, res, next) => {
     metric.count += 1;
     metric.durationSum += elapsedSeconds;
     durationBuckets.forEach((boundary, index) => {
-      if (elapsedSeconds <= boundary) metric.buckets[index] += 1;
+      if (elapsedSeconds <= boundary) metric.buckets[index] = (metric.buckets[index] ?? 0) + 1;
     });
     requestMetrics.set(key, metric);
   });
