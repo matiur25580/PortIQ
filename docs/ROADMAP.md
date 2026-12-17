@@ -16,7 +16,7 @@
 
 | M12 — Cargo exception oversight intelligence | Tenant-scoped stale-case aging, critical-case visibility and bounded oldest-unresolved review queue | Complete |
 | M13 — Cargo delivery reconciliation | Release-linked delivery scheduling, handover classification, independent discrepancy review and actor-attributed history | Implemented; M14 adds transactional persistence and database-backed rollback verification |
-| M14 — Transactional delivery audit integrity | Atomic delivery state/event writes, transaction-safe authorization rechecks, replica-set integration and failure-path tests | Implemented on feature branch; CI validation pending |
+| M14 — Transactional delivery audit integrity | Atomic delivery state/event writes, transaction-safe authorization rechecks, replica-set integration and failure-path tests | Complete on main; exact-head CI passed |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -138,7 +138,19 @@ M13 is internal delivery reconciliation only. It does not integrate with carrier
 - [x] Add a database integration test proving event validation failure rolls back the delivery state change
 - [x] Add a successful transaction integration assertion proving the state and event commit together
 - [x] Configure local Docker Compose and CI MongoDB instances as replica sets
-- [ ] Verify exact-head typecheck, lint, complete test suite, build and Docker runtime in GitHub Actions
+- [x] Verify exact-head typecheck, lint, complete test suite, build and Docker runtime in GitHub Actions (main commit `996e361c564a693d0e281c6bf41b635358f2cd98`; CI and CodeQL passed)
 - [ ] Add concurrent reviewer race tests and operational replica-set deployment validation
 
 M14 guarantees atomicity only for the delivery document and its event writes when MongoDB transactions are available. Production MongoDB must run as a replica set or sharded cluster; standalone MongoDB deployments are unsupported for these write paths. CI uses a single-node replica set and does not simulate production failover or multi-node quorum behavior.
+
+
+## M15 acceptance criteria — Concurrent delivery review integrity
+- [x] Exercise two authorized reviewers concurrently submitting the same delivery version against a MongoDB replica set
+- [x] Assert exactly one review succeeds and the stale competing review receives HTTP 409
+- [x] Assert the committed delivery version advances once and exactly one review event is appended
+- [x] Verify the final reviewer attribution belongs to the winning reviewer
+- [x] Verify another tenant cannot read the delivery or its event history
+- [ ] Validate production replica-set topology, backup/restore and failover behavior in the target hosting environment
+- [ ] Add browser-level multi-user workflow coverage when a browser test harness is available
+
+The concurrency test proves optimistic compare-and-set behavior under the single-node replica-set CI topology. It does not simulate multi-node elections, network partitions, production backup recovery or browser-session coordination.
