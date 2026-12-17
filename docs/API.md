@@ -1,6 +1,6 @@
-# PortIQ API — Milestones 2–15
+# PortIQ API — Milestones 2–18
 
-All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
+All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.\n\n## Operational metrics — M17/M18\n\n`GET /metrics` is mounted at `/api/v1/metrics` and returns Prometheus text. In production, requests must include `Authorization: Bearer <METRICS_ACCESS_TOKEN>`; missing or invalid credentials receive 401. Configure a unique high-entropy token (minimum 32 characters) through the hosting secret manager and configure the scraper to send it as a secret header. Rotate it through the deployment secret-management process. Keep the endpoint behind a trusted ingress/network policy as an additional layer; never place the token in a URL, query string, dashboard definition or source control. Non-production environments may omit the token for local development. Metrics remain process-local.\n
 
 ## Cargo manifests & checkpoints — M5
 
