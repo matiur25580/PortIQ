@@ -10,7 +10,7 @@ export const notFoundHandler = (req: Request, res: Response): void => {
 };
 
 export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
-  if (ZodError && error instanceof ZodError) {
+  if (error instanceof ZodError) {
     res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
