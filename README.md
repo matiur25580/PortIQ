@@ -24,7 +24,8 @@ React 19, TypeScript, Vite; Node.js 22+, Express 5, TypeScript; MongoDB/Mongoose
 - **M14 — Transactional delivery audit integrity:** delivery state transitions and append-only events commit or roll back together using MongoDB transactions.
 - **M15 — Concurrent review integrity:** simultaneous independent review attempts are protected by transactional compare-and-set updates; only one reviewer can commit a given delivery version.
 - **M16 — Production readiness & security hardening:** fail-fast production configuration, safe cookie/error handling and graceful shutdown; deployment-specific operator validation remains.
-- **M17 — Operational resilience & observability:** request correlation IDs, privacy-conscious structured request logs and process-local Prometheus HTTP/process metrics.\n- **M18 — Metrics endpoint access control:** production metrics scraping requires a configured high-entropy bearer token; ingress/network restrictions remain recommended.
+- **M17 — Operational resilience & observability:** request correlation IDs, privacy-conscious structured request logs and process-local Prometheus HTTP/process metrics.
+- **M18 — Metrics endpoint access control:** production metrics scraping requires a configured high-entropy bearer token; ingress/network restrictions remain recommended.
 
 ## Local development
 1. Use Node.js 22+ and npm 10+.
