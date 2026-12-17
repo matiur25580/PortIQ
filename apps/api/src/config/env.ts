@@ -17,9 +17,12 @@ function hasReplicaSet(uri: string): boolean {
 }
 
 function hasTls(uri: string): boolean {
-  if (uri.startsWith('mongodb+srv://')) return true;
   try {
-    const parsed = new URL(uri.replace(/^mongodb:\/\//, 'https://'));
+    const normalized = uri.replace(/^mongodb(?:\\+srv)?:\\/\\//, 'https://');
+    const parsed = new URL(normalized);
+    if (uri.startsWith('mongodb+srv://')) {
+      return parsed.searchParams.get('tls') !== 'false' && parsed.searchParams.get('ssl') !== 'false';
+    }
     return parsed.searchParams.get('tls') === 'true' || parsed.searchParams.get('ssl') === 'true';
   } catch {
     return false;
