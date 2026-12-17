@@ -6,7 +6,7 @@
 | M2 — Identity & tenancy | Authentication, organizations, memberships, RBAC, tenant isolation | Complete |
 | M3 — Port & vessel registry | Port, terminal, berth and vessel records | Complete |
 | M4 — Vessel calls & yard | Vessel calls, berth scheduling, container/yard/gate operations | Complete |
-| M5 — Cargo & checkpoints | Tenant-scoped cargo manifests, container linkage, chronological shipment checkpoints, inspection outcomes and evidence metadata | Implemented; database-backed tenant-isolation tests remain a follow-up |
+| M5 — Cargo & checkpoints | Tenant-scoped cargo manifests, container linkage, chronological shipment checkpoints, inspection outcomes and evidence metadata | Complete on main; database-backed tenant-isolation coverage added |
 | M6 — Intelligence & hardening | Organization-level operational aggregates, cargo/inspection/container breakdowns, traceable evidence counts and security boundaries | Implemented; production security review remains a follow-up |
 | M7 — Marine service coordination | Tenant-scoped pilotage, tug, mooring and terminal service orders, provider schedule conflict prevention, validated lifecycle and append-only status events | Complete |
 | M8 — Port performance intelligence | Deterministic vessel turnaround, berth-hour and marine-service completion scorecards with bounded reporting periods | Complete |
@@ -26,7 +26,7 @@
 - [x] Inspection outcomes and findings linked to a manifest
 - [x] Document/evidence metadata with digest and opaque storage reference; no upload endpoint
 - [x] Bounded pagination, filtering, validation and tenant-scoped indexes
-- [ ] Database-backed tenant-boundary integration tests
+- [x] Database-backed tenant-boundary integration tests for manifest lists, cross-tenant child-record reads/writes, status changes and overview aggregates
 
 ## M6 acceptance criteria
 - [x] Organization-scoped overview aggregates for manifest status/weight, checkpoints, inspection outcomes, container status and active vessel calls
