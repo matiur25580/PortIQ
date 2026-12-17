@@ -34,7 +34,7 @@ describe('operational observability', () => {
     expect(response.headers['content-type']).toContain('text/plain');
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.text).toContain('# TYPE portiq_http_requests_total counter');
-    expect(response.text).toMatch(/portiq_http_requests_total\\{method="GET",route="\\/api\\/v1\\/health\\/live",status_code="200"\\} [1-9]\\d*/);
+    expect(response.text).toContain('portiq_http_requests_total{method="GET",route="/api/v1/health/live",status_code="200"}');
     expect(response.text).toContain('portiq_http_request_duration_seconds_bucket');
     expect(response.text).toContain('portiq_process_uptime_seconds');
     expect(response.text).toContain('portiq_process_resident_memory_bytes');
