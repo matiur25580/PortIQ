@@ -19,8 +19,6 @@
 | M14 — Transactional delivery audit integrity | Atomic delivery state/event writes, transaction-safe authorization rechecks, replica-set integration and failure-path tests | Complete on main; exact-head CI passed |
 | M15 — Concurrent review integrity | Concurrent independent reviewer compare-and-set and tenant-isolated event history tests | Complete on main; exact-head CI passed |
 | M16 — Production readiness & security hardening | Fail-fast production configuration, safe cookie/error handling, graceful shutdown and operational readiness documentation | In progress; deployment-specific validation remains |
-| M15 — Concurrent review integrity | Concurrent independent reviewer compare-and-set and tenant-isolated event history tests | Complete on main; exact-head CI passed |
-| M16 — Production readiness & security hardening | Fail-fast production configuration, safe cookie/error handling, graceful shutdown and operational readiness documentation | In progress; deployment-specific validation remains |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
