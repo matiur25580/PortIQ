@@ -19,7 +19,8 @@
 | M14 — Transactional delivery audit integrity | Atomic delivery state/event writes, transaction-safe authorization rechecks, replica-set integration and failure-path tests | Complete on main; exact-head CI passed |
 | M15 — Concurrent review integrity | Concurrent independent reviewer compare-and-set and tenant-isolated event history tests | Complete on main; exact-head CI passed |
 | M16 — Production readiness & security hardening | Fail-fast production configuration, safe cookie/error handling, graceful shutdown and operational readiness documentation | Complete on main; deployment-specific operator validation remains |
-| M17 — Operational resilience & observability | Request correlation IDs, privacy-conscious structured request logs, bounded-cardinality Prometheus HTTP/process metrics and operational validation guidance | Complete on main; target-host operator validation remains |\n| M18 — Metrics endpoint access control | Require a high-entropy bearer token for metrics scraping in production, constant-time token comparison, configuration validation and access-control regression tests | In progress |
+| M17 — Operational resilience & observability | Request correlation IDs, privacy-conscious structured request logs, bounded-cardinality Prometheus HTTP/process metrics and operational validation guidance | Complete on main; target-host operator validation remains |
+| M18 — Metrics endpoint access control | Require a high-entropy bearer token for metrics scraping in production, constant-time token comparison, configuration validation and access-control regression tests | In progress |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
