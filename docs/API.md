@@ -1,8 +1,10 @@
-# PortIQ API — Milestones 2–13
+# PortIQ API — Milestones 2–15
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
 
 ## Cargo manifests & checkpoints — M5
+
+The MongoDB-backed integration suite verifies organization-scoped manifest lists and overview aggregates, plus 404 isolation for foreign manifest checkpoint/release reads and status/checkpoint/inspection/document writes. The same user is deliberately a member of both organizations in the regression scenario, ensuring the active route organization—not identity alone—controls data access.
 
 Base path: `/cargo/:organizationId`. Every route requires an authenticated active organization membership. Mutations require owner, admin or operations_manager. The organization scope is derived from membership, never request-body tenant data.
 
