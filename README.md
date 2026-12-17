@@ -12,7 +12,7 @@ React 19, TypeScript, Vite; Node.js 22+, Express 5, TypeScript; MongoDB/Mongoose
 - **M2 — Identity & tenancy:** authentication, organizations, memberships, roles and server-derived tenant isolation.
 - **M3 — Port & vessel registry:** tenant-scoped ports, terminals, berths and vessel directory with search, filters, pagination, validation and tenant-unique identifiers. 
 - **M4 — Vessel calls & yard operations:** berth-window scheduling, vessel-call lifecycle, container registry, capacity-limited yard slots, container assignment and append-only gate movement events.
-- **M5 — Cargo & checkpoints:** tenant-scoped manifests, container/vessel linkage, chronological custody checkpoints, inspections and evidence metadata.
+- **M5 — Cargo & checkpoints:** tenant-scoped manifests, container/vessel linkage, chronological custody checkpoints, inspections and evidence metadata, with MongoDB-backed cross-tenant regression coverage.
 - **M6 — Port operations intelligence:** tenant-scoped cargo, inspection, container and vessel-call operational summaries.
 - **M7 — Marine service coordination:** pilotage, tug, mooring and terminal service orders, provider conflict prevention, validated status lifecycle and actor-attributed event history.
 - **M8 — Port performance intelligence:** deterministic vessel turnaround, berth-hour and marine-service completion scorecards.
