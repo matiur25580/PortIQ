@@ -14,13 +14,20 @@ export const organizationAuditActions = [
   'cargo.delivery_scheduled',
   'cargo.delivery_handover_recorded',
   'cargo.delivery_review_decided',
+  'cargo.manifest_created',
+  'cargo.manifest_status_changed',
+  'cargo.checkpoint_recorded',
+  'cargo.inspection_recorded',
+  'cargo.document_metadata_added',
+  'cargo.release_authorized',
+  'cargo.release_revoked',
 ] as const;
 
 export interface OrganizationAuditEventDocument {
   organizationId: Types.ObjectId;
   actorId: Types.ObjectId;
   action: typeof organizationAuditActions[number];
-  targetType: 'organization' | 'membership' | 'cargo_exception' | 'cargo_delivery';
+  targetType: 'organization' | 'membership' | 'cargo_exception' | 'cargo_delivery' | 'cargo_manifest';
   targetId: Types.ObjectId;
   metadata: Record<string, string | number | boolean | null>;
   requestId?: string;
@@ -31,7 +38,7 @@ const auditSchema = new Schema<OrganizationAuditEventDocument>({
   organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, immutable: true, index: true },
   actorId: { type: Schema.Types.ObjectId, ref: 'User', required: true, immutable: true, index: true },
   action: { type: String, enum: organizationAuditActions, required: true, immutable: true, index: true },
-  targetType: { type: String, enum: ['organization', 'membership', 'cargo_exception', 'cargo_delivery'], required: true, immutable: true },
+  targetType: { type: String, enum: ['organization', 'membership', 'cargo_exception', 'cargo_delivery', 'cargo_manifest'], required: true, immutable: true },
   targetId: { type: Schema.Types.ObjectId, required: true, immutable: true },
   metadata: { type: Schema.Types.Mixed, required: true, immutable: true, default: {} },
   requestId: { type: String, maxlength: 80, immutable: true },
