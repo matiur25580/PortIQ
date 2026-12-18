@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { apiRequest, type OrganizationSummary, type PublicUser } from './lib/api';
+import { apiRequest, refreshSession, type OrganizationSummary, type PublicUser } from './lib/api';
 import { OperationsWorkspace } from './OperationsWorkspace';
 
 type AuthMode = 'login' | 'register';
@@ -24,7 +24,7 @@ function App() {
 
   useEffect(() => {
     let active = true;
-    apiRequest<{ accessToken: string; user: PublicUser }>('/auth/refresh', { method: 'POST' })
+    refreshSession()
       .then((data) => { if (active) setSession({ accessToken: data.accessToken, user: data.user }); })
       .catch(() => { /* A signed-out visitor is expected to receive 401 here. */ })
       .finally(() => { if (active) setBooting(false); });
