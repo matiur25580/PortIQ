@@ -159,7 +159,7 @@ jobs:
         run: |
           npm run dev:api > /tmp/portiq-e2e-api.log 2>&1 &
           echo $! > /tmp/portiq-e2e-api.pid
-          npm run dev:web --workspace @portiq/web -- --host 127.0.0.1 > /tmp/portiq-e2e-web.log 2>&1 &
+          npm run dev --workspace @portiq/web -- --host 127.0.0.1 > /tmp/portiq-e2e-web.log 2>&1 &
           echo $! > /tmp/portiq-e2e-web.pid
           for attempt in $(seq 1 45); do
             if curl --fail --silent http://127.0.0.1:4000/api/v1/health/live >/dev/null && curl --fail --silent http://127.0.0.1:5173/ >/dev/null; then
