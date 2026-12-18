@@ -39,15 +39,17 @@ export function OrganizationMembersWorkspace({ organization, token, onBack }: {
     void load().catch((error: unknown) => setMessage(error instanceof Error ? error.message : 'Could not load organization members'));
   }, [load]);
 
-  async function run(action: () => Promise<unknown>, success: string) {
+  async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
     setBusy(true);
     setMessage('');
     try {
       await action();
       await load();
       setMessage(success);
+      return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'The organization access change failed');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -58,7 +60,7 @@ export function OrganizationMembersWorkspace({ organization, token, onBack }: {
     void run(() => apiRequest(base + '/invitations', {
       method: 'POST', body: JSON.stringify({ email, role: inviteRole }),
     }, token), 'Invitation created. The member can accept it from their PortIQ workspace.')
-      .then(() => setEmail(''));
+      .then((success) => { if (success) setEmail(''); });
   }
 
   function updateRole(member: Member) {
