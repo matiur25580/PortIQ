@@ -166,7 +166,7 @@ test('owners administer members and a second manager completes an independent ca
   await ownerPage.getByRole('button', { name: 'Save role' }).last().click();
   await expect(ownerPage.getByText('Member role updated.')).toBeVisible();
   await ownerPage.once('dialog', (dialog) => dialog.accept());
-  await ownerPage.getByRole('button', { name: 'Suspend' }).click();
+  await ownerPage.locator('.organization-row').filter({ hasText: viewerEmail }).getByRole('button', { name: 'Suspend' }).click();
   await expect(ownerPage.getByText('Membership suspended.')).toBeVisible();
 
   await reviewerPage.reload();
