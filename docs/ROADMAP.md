@@ -24,7 +24,8 @@
 | M19 — Production operations validation | Deployment verification runbook for health probes, authenticated metrics scraping, alerting, backup/restore, failover, secret rotation and security sign-off | Runbook complete; target-host evidence and operator sign-off pending |
 | M20 — Security threat model & control validation | Document assets, trust boundaries, STRIDE threats, existing controls, residual risks and evidence-backed security acceptance gates | Threat model drafted; independent review and remediation pending |
 | M21 — Distributed rate limiting | Atomic shared counters for API and authentication limits, TTL cleanup, namespace isolation and multi-instance regression coverage | Implemented; production multi-instance validation pending |
-| M22 — Multi-user browser workflows & tenant access | Playwright browser coverage for registration, organization creation, invitation acceptance, workspace access and cross-tenant denial | Implemented; CI browser validation pending |
+| M22 — Multi-user browser workflows & tenant access | Playwright browser coverage for registration, organization creation, invitation acceptance, workspace access and cross-tenant denial | Complete on main; exact-head browser CI passed |
+| M23 — Enterprise RBAC & separation of duties | Centralized cargo permissions, five-role API/browser matrix, manager-only mutations and independent cargo exception/delivery review | Implemented; exact-head validation pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -226,3 +227,19 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 - [x] Run the browser workflow in a dedicated CI job with an isolated MongoDB replica set and Chromium
 - [ ] Expand browser coverage to manager/dispatcher/viewer permissions and cargo handover independent-review workflows
 - [ ] Validate against the production-like reverse proxy, cookie and HTTPS topology
+
+
+## M23 acceptance criteria — Enterprise RBAC & separation of duties
+- [x] Define one explicit cargo permission policy: all active organization roles may read cargo; only owner, admin and operations_manager may manage cargo.
+- [x] Reuse the centralized cargo permission policy across manifest, cargo exception and cargo delivery write routes.
+- [x] Verify owner/admin/operations_manager member-list access and dispatcher/viewer denial.
+- [x] Verify only owner/admin can invite organization members; operations_manager, dispatcher and viewer receive 403.
+- [x] Verify all five roles can read tenant-scoped cargo manifests.
+- [x] Verify dispatcher and viewer cannot create cargo manifests or decide cargo exceptions.
+- [x] Verify an exception submitter cannot review their own exception and an independent manager can resolve it.
+- [x] Verify dispatcher/viewer cannot review cargo delivery handovers and the handover recorder cannot self-review.
+- [x] Preserve optimistic concurrency: two independent manager reviews produce one success and one stale-version conflict.
+- [x] Add browser workflows for admin, operations_manager, dispatcher and viewer invitation acceptance and assigned-role display.
+- [x] Add API permission matrix and browser regression coverage to CI.
+- [ ] Extend UI workflows to member role administration and complete end-to-end cargo handover/review interactions.
+- [ ] Obtain independent security review and production-host ingress/session validation.

@@ -13,6 +13,18 @@ describe('organization role permissions', () => {
     expect(hasOrganizationPermission('viewer', 'members:manage')).toBe(false);
   });
 
+  it('enforces the cargo read and write matrix across all five roles', () => {
+    for (const role of ['owner', 'admin', 'operations_manager', 'dispatcher', 'viewer']) {
+      expect(hasOrganizationPermission(role, 'cargo:read')).toBe(true);
+    }
+    for (const role of ['owner', 'admin', 'operations_manager']) {
+      expect(hasOrganizationPermission(role, 'cargo:manage')).toBe(true);
+    }
+    for (const role of ['dispatcher', 'viewer']) {
+      expect(hasOrganizationPermission(role, 'cargo:manage')).toBe(false);
+    }
+  });
+
   it('rejects unknown roles and unregistered permissions', () => {
     expect(hasOrganizationPermission('superuser', 'members:manage')).toBe(false);
     expect(hasOrganizationPermission('dispatcher', 'billing:manage')).toBe(false);

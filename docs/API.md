@@ -1,4 +1,4 @@
-# PortIQ API — Milestones 2–21
+# PortIQ API — Milestones 2–23
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
 
@@ -151,3 +151,22 @@ Expected package count and consignee are copied from the server-side manifest. C
 ## M14 transactional integrity
 
 Cargo delivery scheduling, handover and independent review persist the delivery document and its corresponding immutable event in a single MongoDB transaction. The scheduling transaction rechecks manifest acceptance and active release authorization. Transactions use snapshot read concern and majority write concern; the API requires MongoDB replica-set or sharded-cluster topology for these endpoints. The local Compose stack and CI use a single-node replica set. A standalone MongoDB server is not supported for M14 delivery writes. See [M14 acceptance criteria](./ROADMAP.md#m14-acceptance-criteria).
+
+
+## Enterprise RBAC — M23
+
+All organization-scoped routes require an active membership; the API derives organization scope and role from the authenticated membership, not client input.
+
+| Capability | Owner | Admin | Operations manager | Dispatcher | Viewer |
+|---|---:|---:|---:|---:|---:|
+| Read organization | Yes | Yes | Yes | Yes | Yes |
+| Read member directory | Yes | Yes | Yes | No | No |
+| Invite/manage members | Yes | Yes | No | No | No |
+| Read cargo manifests, exceptions and deliveries | Yes | Yes | Yes | Yes | Yes |
+| Create/update cargo, exceptions and deliveries | Yes | Yes | Yes | No | No |
+| Review own cargo exception/handover | No | No | No | No | No |
+| Assign the admin role | Owner only | No | No | No | No |
+
+The cargo:read and cargo:manage policy is centralized in organization access middleware and reused by manifest, cargo exception and cargo delivery mutation routes. Independent-review checks are additional controls: a manager role alone does not permit a submitter or handover recorder to approve their own work. Delivery reviews also require a reasoned decision and the current optimistic-lock version.
+
+M23 validation includes a MongoDB-backed Supertest matrix for organization membership, invitations, cargo reads/writes and exception separation-of-duties; a delivery integration scenario for self-review/dispatcher/viewer denial plus concurrent independent review; and Playwright invitation acceptance for all four non-owner roles. See the M23 runbook at ./milestone-23-rbac-separation-of-duties.md.

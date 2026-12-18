@@ -25,11 +25,11 @@ export const requireOrganizationMembership: RequestHandler = async (req, _res, n
 };
 
 const permissions: Record<OrganizationRole, string[]> = {
-  owner: ['organization:read', 'organization:manage', 'members:read', 'members:manage'],
-  admin: ['organization:read', 'members:read', 'members:manage'],
-  operations_manager: ['organization:read', 'members:read'],
-  dispatcher: ['organization:read'],
-  viewer: ['organization:read'],
+  owner: ['organization:read', 'organization:manage', 'members:read', 'members:manage', 'cargo:read', 'cargo:manage'],
+  admin: ['organization:read', 'members:read', 'members:manage', 'cargo:read', 'cargo:manage'],
+  operations_manager: ['organization:read', 'members:read', 'cargo:read', 'cargo:manage'],
+  dispatcher: ['organization:read', 'cargo:read'],
+  viewer: ['organization:read', 'cargo:read'],
 };
 
 export function hasOrganizationPermission(role: string, permission: string): boolean {
