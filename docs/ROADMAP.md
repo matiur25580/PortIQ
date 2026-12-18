@@ -25,7 +25,7 @@
 | M20 — Security threat model & control validation | Document assets, trust boundaries, STRIDE threats, existing controls, residual risks and evidence-backed security acceptance gates | Threat model drafted; independent review and remediation pending |
 | M21 — Distributed rate limiting | Atomic shared counters for API and authentication limits, TTL cleanup, namespace isolation and multi-instance regression coverage | Implemented; production multi-instance validation pending |
 | M22 — Multi-user browser workflows & tenant access | Playwright browser coverage for registration, organization creation, invitation acceptance, workspace access and cross-tenant denial | Complete on main; exact-head browser CI passed |
-| M23 — Enterprise RBAC & separation of duties | Centralized cargo permissions, five-role API/browser matrix, manager-only mutations and independent cargo exception/delivery review | Complete on main; M24 adds administration and browser workflow coverage |
+| M23 — Enterprise RBAC & separation of duties | Centralized cargo permissions, five-role API/browser matrix, manager-only mutations and independent cargo exception/delivery review | Complete on main |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -249,7 +249,7 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M24 — Organization administration & cargo operations UX | Member directory, owner/admin invitations and role management, invitation revocation, membership suspension, owner-only admin assignment, and browser-level cargo handover with independent review | Implemented; exact-head CI and browser validation pending |
+| M24 — Organization administration & cargo operations UX | Member directory, owner/admin invitations and role management, invitation revocation, membership suspension, owner-only admin assignment, and browser-level cargo handover with independent review | Complete on main; production HTTPS/proxy/cookie validation remains |
 
 ## M24 acceptance criteria
 - [x] Add an organization access workspace for owner/admin member administration and operations-manager read-only member oversight.
