@@ -1,6 +1,10 @@
-# PortIQ API — Milestones 2–18
+# PortIQ API — Milestones 2–21
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
+
+## Distributed rate limiting — M21
+
+Production API-wide and authentication limits use a shared MongoDB counter collection (`rate_limit_counters`). Counter increments use atomic update pipelines and a TTL index removes expired documents; request-time expiry is checked in the update itself, so TTL monitor timing does not extend a rate-limit window. The API-wide namespace is `api` (300 requests per client IP per 15 minutes); authentication routes use the separate `auth` namespace (20 requests per client IP per 15 minutes). All production API instances must use the same MongoDB deployment. MongoDB availability is therefore required for production rate-limit enforcement; store errors fail requests rather than silently reverting to per-process quotas. Development/test environments use the express-rate-limit in-memory default. Ensure hosting proxy trust is configured deliberately so `req.ip` represents the actual client rather than a shared proxy address. See [M21 implementation and operations notes](./milestone-21-distributed-rate-limiting.md).
 
 ## Operational metrics — M17/M18
 
