@@ -33,7 +33,7 @@ export class MongoRateLimitStore implements Store {
   private readonly collectionOverride?: CounterCollection;
 
   constructor(
-    private readonly prefix: string,
+    readonly prefix: string,
     private readonly windowMs: number,
     collection?: CounterCollection,
   ) {
