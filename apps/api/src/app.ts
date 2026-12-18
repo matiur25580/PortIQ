@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { randomUUID } from 'node:crypto';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
+import { MongoRateLimitStore } from './observability/mongo-rate-limit-store.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { healthRouter } from './routes/health.routes.js';
 import { metricsRouter } from './routes/metrics.routes.js';
@@ -36,7 +37,13 @@ app.use(pinoHttp({
   },
 }));
 app.use(httpMetricsMiddleware);
-app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false }));
+app.use('/api', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  ...(env.NODE_ENV === 'production' ? { store: new MongoRateLimitStore('api', 15 * 60 * 1000) } : {}),
+}));
 app.get('/', (_req, res) => res.json({ data: { name: 'PortIQ API', version: '0.1.0' } }));
 app.use('/api/v1/health', healthRouter);
 app.use('/api/v1/metrics', metricsRouter);
