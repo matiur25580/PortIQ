@@ -19,7 +19,8 @@
 | M14 — Transactional delivery audit integrity | Atomic delivery state/event writes, transaction-safe authorization rechecks, replica-set integration and failure-path tests | Complete on main; exact-head CI passed |
 | M15 — Concurrent review integrity | Concurrent independent reviewer compare-and-set and tenant-isolated event history tests | Complete on main; exact-head CI passed |
 | M16 — Production readiness & security hardening | Fail-fast production configuration, safe cookie/error handling, graceful shutdown and operational readiness documentation | Complete on main; deployment-specific operator validation remains |
-| M17 — Operational resilience & observability | Request correlation IDs, privacy-conscious structured request logs, bounded-cardinality Prometheus HTTP/process metrics and operational validation guidance | Implemented in PR; CI validation pending |
+| M17 — Operational resilience & observability | Request correlation IDs, privacy-conscious structured request logs, bounded-cardinality Prometheus HTTP/process metrics and operational validation guidance | Complete on main; target-host operator validation remains |
+| M18 — Metrics endpoint access control | Require a high-entropy bearer token for metrics scraping in production, constant-time token comparison, configuration validation and access-control regression tests | In progress |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -166,3 +167,23 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 - [x] Add automated coverage for request IDs and metrics output
 - [ ] Verify readiness/liveness, log redaction, scrape access policy and external alerting in target hosting
 - [ ] Complete backup/restore, failover, threat-model and independent security validation
+
+
+## M17 acceptance criteria — Operational resilience & observability
+- [x] Generate per-request UUID correlation IDs and return them in the `X-Request-Id` response header
+- [x] Preserve structured HTTP request logging and redact authorization/cookie headers
+- [x] Expose Prometheus-compatible request counters and latency histograms using route templates, not raw URLs
+- [x] Expose process uptime and memory gauges without caching metric responses
+- [x] Keep metrics process-local and document multi-instance aggregation and ingress restrictions
+- [x] Add automated coverage for request IDs and metrics output
+- [ ] Verify readiness/liveness, log redaction, scrape access policy and external alerting in target hosting
+- [ ] Complete backup/restore, failover, threat-model and independent security validation
+
+## M18 acceptance criteria — Metrics endpoint access control
+- [ ] Require a high-entropy bearer token for metrics access in production
+- [ ] Reject missing and invalid credentials with a generic 401 response
+- [ ] Compare supplied and configured token values using a constant-time comparison after length validation
+- [ ] Validate production startup fails when the metrics token is missing or shorter than 32 characters
+- [ ] Keep metrics tokens out of logs and responses
+- [ ] Document secret provisioning, scraper authorization and rotation responsibilities
+- [ ] Verify exact-head CI, Docker runtime and CodeQL before merge

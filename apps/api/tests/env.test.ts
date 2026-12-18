@@ -6,11 +6,21 @@ const validProductionConfig = {
   WEB_ORIGIN: 'https://console.portiq.example',
   ACCESS_TOKEN_SECRET: 'unique-production-secret-value-with-more-than-32-characters',
   MONGODB_URI: 'mongodb://portiq:secret@mongo.example:27017/portiq?replicaSet=rs0&tls=true',
+  METRICS_ACCESS_TOKEN: 'unique-production-metrics-token-with-at-least-32-characters',
 };
 
 describe('environment configuration', () => {
   it('accepts production configuration with HTTPS, a unique secret and TLS replica-set MongoDB', () => {
     expect(envSchema.safeParse(validProductionConfig).success).toBe(true);
+  });
+
+  it('rejects production configuration without a metrics access token', () => {
+    const withoutMetricsToken = Object.fromEntries(Object.entries(validProductionConfig).filter(([key]) => key !== 'METRICS_ACCESS_TOKEN'));
+    expect(envSchema.safeParse(withoutMetricsToken).success).toBe(false);
+  });
+
+  it('rejects a metrics access token shorter than 32 characters', () => {
+    expect(envSchema.safeParse({ ...validProductionConfig, METRICS_ACCESS_TOKEN: 'too-short' }).success).toBe(false);
   });
 
   it('rejects the documented placeholder access-token secret in production', () => {
