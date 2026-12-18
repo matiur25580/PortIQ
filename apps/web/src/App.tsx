@@ -5,6 +5,7 @@ import { OperationsWorkspace } from './OperationsWorkspace';
 
 type AuthMode = 'login' | 'register';
 type Session = { accessToken: string; user: PublicUser };
+type PendingInvitation = { membershipId: string; organization: { id: string; name: string; slug: string }; role: string };
 
 function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -16,6 +17,7 @@ function App() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [organizations, setOrganizations] = useState<OrganizationSummary[]>([]);
+  const [pendingInvitations, setPendingInvitations] = useState<PendingInvitation[]>([]);
   const [organizationName, setOrganizationName] = useState('');
   const [organizationSlug, setOrganizationSlug] = useState('');
   const [activeOrganization, setActiveOrganization] = useState<OrganizationSummary | null>(null);
@@ -30,10 +32,16 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!session) { setOrganizations([]); return; }
-    apiRequest<{ organizations: OrganizationSummary[] }>('/organizations', {}, session.accessToken)
-      .then((data) => setOrganizations(data.organizations))
-      .catch((error: unknown) => setMessage(error instanceof Error ? error.message : 'Could not load organizations'));
+    if (!session) { setOrganizations([]); setPendingInvitations([]); return; }
+    Promise.all([
+      apiRequest<{ organizations: OrganizationSummary[] }>('/organizations', {}, session.accessToken),
+      apiRequest<{ invitations: PendingInvitation[] }>('/organizations/invitations', {}, session.accessToken),
+    ])
+      .then(([organizationData, invitationData]) => {
+        setOrganizations(organizationData.organizations);
+        setPendingInvitations(invitationData.invitations);
+      })
+      .catch((error: unknown) => setMessage(error instanceof Error ? error.message : 'Could not load organization access'));
   }, [session]);
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
@@ -67,6 +75,24 @@ function App() {
       setOrganizationSlug('');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not create organization');
+    } finally { setBusy(false); }
+  }
+
+  async function acceptInvitation(organizationId: string) {
+    if (!session) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      await apiRequest(`/organizations/${organizationId}/invitations/accept`, { method: 'POST' }, session.accessToken);
+      const [organizationData, invitationData] = await Promise.all([
+        apiRequest<{ organizations: OrganizationSummary[] }>('/organizations', {}, session.accessToken),
+        apiRequest<{ invitations: PendingInvitation[] }>('/organizations/invitations', {}, session.accessToken),
+      ]);
+      setOrganizations(organizationData.organizations);
+      setPendingInvitations(invitationData.invitations);
+      setMessage('Invitation accepted. Your workspace is ready.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Could not accept invitation');
     } finally { setBusy(false); }
   }
 
@@ -111,6 +137,16 @@ function App() {
         <p className="auth-copy">Your identity is verified. Select an organization or create a workspace to begin.</p>
       </section>
       {message && <p className="form-message" role="alert">{message}</p>}
+      {pendingInvitations.length > 0 && <section className="workspace-panel invitation-panel">
+        <p className="eyebrow">PENDING ACCESS</p>
+        <h2>Organization invitations</h2>
+        {pendingInvitations.map((invitation) => (
+          <article className="organization-row" key={invitation.membershipId}>
+            <div><strong>{invitation.organization.name}</strong><span>{invitation.organization.slug} · {invitation.role.replaceAll('_', ' ')}</span></div>
+            <button className="secondary-button" disabled={busy} onClick={() => acceptInvitation(invitation.organization.id)}>Accept invitation</button>
+          </article>
+        ))}
+      </section>}
       <section className="workspace-grid">
         <div className="workspace-panel">
           <p className="eyebrow">YOUR WORKSPACES</p>
