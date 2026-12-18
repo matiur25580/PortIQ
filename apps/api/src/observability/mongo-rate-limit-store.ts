@@ -30,14 +30,18 @@ function getCounterCollection(): CounterCollection {
  * consistent across API processes; TTL is cleanup only, not expiry authority.
  */
 export class MongoRateLimitStore implements Store {
-  private readonly collection: CounterCollection;
+  private readonly collectionOverride?: CounterCollection;
 
   constructor(
     private readonly prefix: string,
     private readonly windowMs: number,
-    collection: CounterCollection = getCounterCollection(),
+    collection?: CounterCollection,
   ) {
-    this.collection = collection;
+    this.collectionOverride = collection;
+  }
+
+  private get collection(): CounterCollection {
+    return this.collectionOverride ?? getCounterCollection();
   }
 
   init(_options: Options): void {
