@@ -44,6 +44,21 @@ organizationsRouter.get('/', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+organizationsRouter.get('/invitations', async (req, res, next) => {
+  try {
+    const memberships = await Membership.find({ userId: req.auth!.userId, status: 'invited' })
+      .populate({ path: 'organizationId', select: 'name slug status' })
+      .sort({ createdAt: 1 });
+    const invitations = memberships.flatMap((membership) => {
+      const organization = membership.organizationId as unknown as { _id: unknown; name: string; slug: string; status: string } | null;
+      return organization && organization.status === 'active'
+        ? [{ membershipId: String(membership._id), organization: { id: String(organization._id), name: organization.name, slug: organization.slug }, role: membership.role }]
+        : [];
+    });
+    res.status(200).json({ data: { invitations } });
+  } catch (error) { next(error); }
+});
+
 organizationsRouter.get('/:organizationId', requireOrganizationMembership, requirePermission('organization:read'), async (req, res, next) => {
   try {
     const organization = await Organization.findById(req.organization!.id);
