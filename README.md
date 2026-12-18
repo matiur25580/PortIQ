@@ -145,3 +145,8 @@ The organization workspace now includes a role-aware member directory, controlle
 ### M25 — Enterprise audit trail & organization governance
 
 Organization creation and membership governance actions now emit actor-attributed audit events, including invitations, invitation acceptance/revocation, role changes and membership suspension. Owner and Admin roles can read a tenant-scoped, filterable audit feed; other organization roles cannot. Audit records are append-only through the application model and include request correlation IDs. This is an application-level integrity control, not WORM storage or a substitute for independent backup/retention controls. See [M25 implementation notes](docs/milestone-25-audit-trail-governance.md).
+
+
+### M26 — Unified cargo audit & compliance intelligence
+
+The organization audit feed now also captures cargo manifest creation/status transitions, checkpoints, inspections, document-metadata registration, release authorization/revocation, exception submission/review/resubmission, and delivery scheduling/handover/review. Cargo-specific domain event timelines remain available; the unified feed provides cross-workflow governance visibility with tenant scoping and actor attribution. See [M26 implementation notes](docs/milestone-26-unified-cargo-audit.md).
