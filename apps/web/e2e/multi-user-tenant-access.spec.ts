@@ -76,3 +76,36 @@ test('multiple users can accept organization access without crossing tenant boun
   await Promise.all([ownerContext.close(), memberContext.close(), outsiderContext.close()]);
   expect(memberToken).toBeTruthy();
 });
+
+
+test('all organization roles can accept invitations and see the assigned role in their workspace', async ({ browser, request }) => {
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const ownerContext = await browser.newContext();
+  const ownerPage = await ownerContext.newPage();
+  const ownerToken = await register(ownerPage, 'PortIQ Role Matrix Owner', `portiq-role-owner-${suffix}@example.test`);
+  const createResponse = await ownerPage.request.post(`${apiBase}/organizations`, {
+    headers: { Authorization: `Bearer ${ownerToken}` },
+    data: { name: `PortIQ Role Matrix ${suffix}`, slug: `portiq-role-matrix-${suffix}` },
+  });
+  expect(createResponse.status()).toBe(201);
+  const organizationId = (await createResponse.json() as { data: { organization: { id: string } } }).data.organization.id;
+
+  for (const role of ['admin', 'operations_manager', 'dispatcher', 'viewer'] as const) {
+    const email = `portiq-role-${role}-${suffix}@example.test`;
+    const memberContext = await browser.newContext();
+    const memberPage = await memberContext.newPage();
+    await register(memberPage, `PortIQ ${role}`, email);
+    const invitation = await request.post(`${apiBase}/organizations/${organizationId}/invitations`, {
+      headers: { Authorization: `Bearer ${ownerToken}` },
+      data: { email, role },
+    });
+    expect(invitation.status()).toBe(201);
+    await memberPage.reload();
+    await expect(memberPage.getByRole('heading', { name: 'Organization invitations' })).toBeVisible();
+    await memberPage.getByRole('button', { name: 'Accept invitation' }).click();
+    await expect(memberPage.locator('.role-pill')).toHaveText(role.replaceAll('_', ' '));
+    await memberContext.close();
+  }
+
+  await ownerContext.close();
+});
