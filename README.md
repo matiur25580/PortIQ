@@ -140,3 +140,8 @@ PortIQ centralizes cargo read/manage permissions across five organization roles.
 ### M24 — Organization administration & cargo operations UX
 
 The organization workspace now includes a role-aware member directory, controlled invitations, owner-only Admin assignment, role changes, invitation revocation and membership suspension. Operations managers receive read-only member oversight; dispatchers and viewers do not receive member administration access. The browser suite also exercises the complete cargo reconciliation path: schedule a release-authorized delivery, record a partial handover and have a different Admin independently review it. The workflow retains version checks and append-only audit events. Invitations target existing PortIQ accounts and do not send email; evidence remains an opaque reference, not a file upload. See docs/milestone-24-organization-admin-cargo-workflows.md.
+
+
+### M25 — Enterprise audit trail & organization governance
+
+Organization creation and membership governance actions now emit actor-attributed audit events, including invitations, invitation acceptance/revocation, role changes and membership suspension. Owner and Admin roles can read a tenant-scoped, filterable audit feed; other organization roles cannot. Audit records are append-only through the application model and include request correlation IDs. This is an application-level integrity control, not WORM storage or a substitute for independent backup/retention controls. See [M25 implementation notes](docs/milestone-25-audit-trail-governance.md).

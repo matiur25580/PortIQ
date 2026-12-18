@@ -265,3 +265,23 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 - [ ] Verify the organization and cargo workflows against the production-like HTTPS/proxy/cookie topology.
 
 M24 remains an internal organization administration and cargo reconciliation experience. It does not send email invitations, provision external identities, upload evidence files, or provide legal proof-of-delivery or customs clearance.
+
+
+## M25 — Enterprise audit trail & organization governance
+
+| Milestone | Scope | Status |
+|---|---|---|
+| M25 — Enterprise audit trail & organization governance | Actor-attributed, tenant-scoped append-only governance events and owner/admin audit feed | Implemented; exact-head CI, browser/API integration and CodeQL validation pending |
+
+## M25 acceptance criteria
+- [x] Record organization creation with actor, target, timestamp and request correlation ID.
+- [x] Record member invitation, resend, acceptance, revocation, role changes and suspension with safe before/after metadata.
+- [x] Expose a paginated, newest-first audit feed with action, actor and time-range filters.
+- [x] Restrict audit reads to organization owners and admins; preserve tenant isolation and non-member 404 behavior.
+- [x] Reject model-level update/delete operations so audit events are append-only through application models.
+- [x] Add MongoDB-backed integration tests for event creation, actor attribution, role metadata, role-based access and append-only enforcement.
+- [ ] Extend audit coverage to cargo exception/release/manifest and delivery workflows.
+- [ ] Validate retention, backup, export/SIEM integration and privileged-database tamper controls in target hosting.
+- [ ] Obtain independent security review and production-host HTTPS/proxy/session validation.
+
+M25 currently covers organization lifecycle and membership governance events. Existing cargo-specific event streams remain the operational record for cargo workflows; unifying those into the enterprise audit feed is a follow-up, not a claimed completed capability.

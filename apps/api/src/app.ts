@@ -20,6 +20,7 @@ import { cargoExceptionsRouter } from './routes/cargo-exceptions.routes.js';
 import { cargoDeliveriesRouter } from './routes/cargo-deliveries.routes.js';
 import { marineServicesRouter } from './routes/marine-services.routes.js';
 import { performanceRouter } from './routes/performance.routes.js';
+import { organizationAuditRouter } from './routes/organization-audit.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -49,6 +50,7 @@ app.use('/api/v1/health', healthRouter);
 app.use('/api/v1/metrics', metricsRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/organizations', organizationsRouter);
+app.use('/api/v1/organizations', organizationAuditRouter);
 app.use('/api/v1/registry', registryRouter);
 app.use('/api/v1/operations', operationsRouter);
 app.use('/api/v1/cargo', cargoRouter);

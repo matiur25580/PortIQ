@@ -7,6 +7,7 @@ import { Membership, organizationRoles } from '../models/Membership.js';
 import { Organization } from '../models/Organization.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
+import { recordOrganizationAudit } from '../audit/organization-audit.js';
 
 export const organizationsRouter = Router();
 organizationsRouter.use(authenticate);
@@ -21,6 +22,7 @@ organizationsRouter.post('/', async (req, res, next) => {
     const input = createOrganizationSchema.parse(req.body);
     const organization = await Organization.create(input);
     await Membership.create({ userId: req.auth!.userId, organizationId: organization._id, role: 'owner', status: 'active' });
+    await recordOrganizationAudit(req, { organizationId: String(organization._id), actorId: req.auth!.userId, action: 'organization.created', targetType: 'organization', targetId: String(organization._id), metadata: { slug: organization.slug } });
     res.status(201).json({ data: { organization: { id: String(organization._id), name: organization.name, slug: organization.slug, status: organization.status }, role: 'owner' } });
   } catch (error) {
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
@@ -95,8 +97,10 @@ organizationsRouter.patch('/:organizationId/members/:membershipId', requireOrgan
       const ownerCount = await Membership.countDocuments({ organizationId: req.organization!.id, role: 'owner', status: 'active' });
       if (ownerCount <= 1) throw new AppError(409, 'LAST_OWNER_REQUIRED', 'An organization must retain at least one active owner');
     }
+    const previousRole = membership.role;
     membership.role = input.role;
     await membership.save();
+    await recordOrganizationAudit(req, { organizationId: req.organization!.id, actorId: req.auth!.userId, action: 'member.role_changed', targetType: 'membership', targetId: String(membership._id), metadata: { previousRole, newRole: membership.role } });
     res.status(200).json({ data: { membership: { id: String(membership._id), role: membership.role, status: membership.status } } });
   } catch (error) { next(error); }
 });
@@ -112,8 +116,10 @@ organizationsRouter.delete('/:organizationId/members/:membershipId', requireOrga
       const ownerCount = await Membership.countDocuments({ organizationId: req.organization!.id, role: 'owner', status: 'active' });
       if (ownerCount <= 1) throw new AppError(409, 'LAST_OWNER_REQUIRED', 'An organization must retain at least one active owner');
     }
+    const previousStatus = membership.status;
     membership.status = 'suspended';
     await membership.save();
+    await recordOrganizationAudit(req, { organizationId: req.organization!.id, actorId: req.auth!.userId, action: previousStatus === 'invited' ? 'member.invitation_revoked' : 'member.suspended', targetType: 'membership', targetId: String(membership._id), metadata: { previousStatus, newStatus: membership.status, role: membership.role } });
     res.status(204).send();
   } catch (error) { next(error); }
 });
@@ -130,13 +136,17 @@ organizationsRouter.post('/:organizationId/invitations', requireOrganizationMemb
     const existing = await Membership.findOne({ userId: user._id, organizationId: req.organization!.id });
     if (existing) {
       if (existing.status === 'active') throw new AppError(409, 'ALREADY_A_MEMBER', 'User is already an organization member');
+      const previousStatus = existing.status;
+      const previousRole = existing.role;
       existing.role = input.role;
       existing.status = 'invited';
       await existing.save();
+      await recordOrganizationAudit(req, { organizationId: req.organization!.id, actorId: req.auth!.userId, action: 'member.invitation_resent', targetType: 'membership', targetId: String(existing._id), metadata: { previousStatus, previousRole, invitedRole: existing.role } });
       res.status(200).json({ data: { invitation: { membershipId: String(existing._id), email: user.email, role: existing.role, status: existing.status } } });
       return;
     }
     const membership = await Membership.create({ userId: user._id, organizationId: req.organization!.id, role: input.role, status: 'invited' });
+    await recordOrganizationAudit(req, { organizationId: req.organization!.id, actorId: req.auth!.userId, action: 'member.invited', targetType: 'membership', targetId: String(membership._id), metadata: { invitedRole: membership.role } });
     res.status(201).json({ data: { invitation: { membershipId: String(membership._id), email: user.email, role: membership.role, status: membership.status } } });
   } catch (error) { next(error); }
 });
@@ -152,6 +162,7 @@ organizationsRouter.post('/:organizationId/invitations/accept', async (req, res,
     if (accepted.modifiedCount !== 1) throw new AppError(404, 'INVITATION_NOT_FOUND', 'Invitation not found');
     const membership = await Membership.findOne({ userId: req.auth!.userId, organizationId, status: 'active' });
     if (!membership) throw new AppError(404, 'INVITATION_NOT_FOUND', 'Invitation not found');
+    await recordOrganizationAudit(req, { organizationId, actorId: req.auth!.userId, action: 'member.invitation_accepted', targetType: 'membership', targetId: String(membership._id), metadata: { acceptedRole: membership.role } });
     res.status(200).json({ data: { membership: { organizationId: String(membership.organizationId), role: membership.role, status: membership.status } } });
   } catch (error) { next(error); }
 });
