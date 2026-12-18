@@ -23,6 +23,7 @@
 | M18 — Metrics endpoint access control | Require a high-entropy bearer token for metrics scraping in production, constant-time token comparison, configuration validation and access-control regression tests | Complete on main (PR #28; exact-head CI and CodeQL passed) |
 | M19 — Production operations validation | Deployment verification runbook for health probes, authenticated metrics scraping, alerting, backup/restore, failover, secret rotation and security sign-off | Runbook complete; target-host evidence and operator sign-off pending |
 | M20 — Security threat model & control validation | Document assets, trust boundaries, STRIDE threats, existing controls, residual risks and evidence-backed security acceptance gates | Threat model drafted; independent review and remediation pending |
+| M21 — Distributed rate limiting | Atomic shared counters for API and authentication limits, TTL cleanup, namespace isolation and multi-instance regression coverage | Implemented; production multi-instance validation pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -199,3 +200,16 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 - [ ] Obtain independent security review and threat-model challenge
 - [ ] Resolve or formally accept high/critical findings with an accountable owner
 - [ ] Verify deployment-specific TLS, ingress, secrets, monitoring, backup and recovery controls
+
+
+## M21 acceptance criteria — Distributed rate limiting
+- [x] Replace production process-local API-wide quota storage with shared MongoDB-backed counters
+- [x] Use atomic update pipelines so concurrent API instances increment the same client counter
+- [x] Keep API-wide and authentication quotas in independent namespaces
+- [x] Use request-time expiry checks and a TTL index for eventual storage cleanup
+- [x] Fail closed on shared-store errors rather than silently downgrade production to local memory
+- [x] Preserve in-memory defaults for development and test environments
+- [x] Add regression tests for shared instances, namespace isolation, decrement, reset and reset timestamps
+- [x] Document shared database, proxy trust and operational limitations
+- [ ] Validate quotas across multiple deployed API instances using the target hosting proxy topology
+- [ ] Load-test rate-limit contention and confirm MongoDB capacity/latency under expected traffic
