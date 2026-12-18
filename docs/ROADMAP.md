@@ -20,7 +20,8 @@
 | M15 — Concurrent review integrity | Concurrent independent reviewer compare-and-set and tenant-isolated event history tests | Complete on main; exact-head CI passed |
 | M16 — Production readiness & security hardening | Fail-fast production configuration, safe cookie/error handling, graceful shutdown and operational readiness documentation | Complete on main; deployment-specific operator validation remains |
 | M17 — Operational resilience & observability | Request correlation IDs, privacy-conscious structured request logs, bounded-cardinality Prometheus HTTP/process metrics and operational validation guidance | Complete on main; target-host operator validation remains |
-| M18 — Metrics endpoint access control | Require a high-entropy bearer token for metrics scraping in production, constant-time token comparison, configuration validation and access-control regression tests | In progress |
+| M18 — Metrics endpoint access control | Require a high-entropy bearer token for metrics scraping in production, constant-time token comparison, configuration validation and access-control regression tests | Complete on main (PR #28; exact-head CI and CodeQL passed) |
+| M19 — Production operations validation | Deployment verification runbook for health probes, authenticated metrics scraping, alerting, backup/restore, failover, secret rotation and security sign-off | Operator validation pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
