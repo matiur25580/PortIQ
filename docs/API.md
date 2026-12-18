@@ -197,3 +197,8 @@ Owner and Admin roles can query the tenant-scoped audit feed. Supported query pa
 Recorded governance actions: organization creation; member invitation, invitation resend, invitation acceptance and invitation revocation; member role changes; and membership suspension. Metadata is limited to operational role/status values and organization slug; credentials, session tokens, invitation secrets and request bodies are never copied into the audit record.
 
 Only Owner and Admin have audit:read. Operations managers, dispatchers, viewers and non-members are denied (403/404 according to membership-disclosure policy). Audit records are append-only at the Mongoose model layer; application update/delete operations are rejected. This does not provide cryptographic tamper evidence, immutable/WORM storage or privileged database-operator protection. Retention, export, external SIEM delivery and independent storage controls remain operational follow-ups.
+
+
+## M26 — Unified cargo audit events
+
+The M25 audit endpoint now includes cargo lifecycle actions in the same tenant-scoped feed. Cargo actions cover manifest creation and status changes, checkpoints, inspections, document metadata, release authorization/revocation, exception submission/decision/resubmission, and delivery scheduling/handover/review. Filter by the action values exposed by the API's audit action schema; records retain actor, target type/ID, timestamp, request ID and safe metadata. Cargo domain event endpoints remain the detailed operational timelines. The unified feed is an index for governance review, not a replacement for those domain records.
