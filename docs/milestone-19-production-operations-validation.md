@@ -64,7 +64,8 @@ Expected: missing and invalid credentials return 401; a valid token returns 200 
 - Confirm HTTPS, trusted-proxy configuration, secure cookie behavior and allowed CORS origins against the actual hosting topology.
 - Confirm graceful shutdown and connection draining during a staging restart or rolling deployment.
 - Verify authorization/cookie redaction using synthetic credentials and inspect logs for accidental secret or personal-data exposure.
-- Review rate limiting across multiple API instances; the current in-process limiter is not a distributed quota.
+- Verify API-wide and authentication quotas remain consistent across multiple API instances sharing the production MongoDB `rate_limit_counters` collection. Confirm client IP extraction against the actual trusted-proxy topology; do not enable blanket proxy trust.
+- Monitor MongoDB rate-limit counter write latency, errors and TTL cleanup. A shared-store error intentionally fails the limited request rather than reverting to process-local enforcement.
 - Complete a threat model, dependency/vulnerability review and independent penetration test; track findings to closure.
 - Confirm secret rotation, least-privilege service identities, audit retention and incident-revocation ownership.
 
@@ -82,6 +83,6 @@ Do not mark M19 production-validated until all applicable evidence is reviewed a
 
 ## Known limitations carried forward
 - Metrics are process-local; an external collector must aggregate across instances.
-- Rate limiting is currently in-process and is not a distributed multi-instance quota.
+- Production rate limits use shared MongoDB counters; development/test use in-memory defaults. Multi-instance validation under the target proxy topology and load testing remain outstanding.
 - CI's single-node MongoDB replica set does not prove production multi-node failover or quorum behavior.
 - This runbook does not provision hosting, secrets, monitoring, backups or alerts and does not perform deployment.
