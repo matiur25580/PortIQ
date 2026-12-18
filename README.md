@@ -129,4 +129,9 @@ The API drains HTTP connections during SIGINT/SIGTERM shutdown and applies gener
 
 ### M22 — Multi-user browser workflows
 
-PortIQ now surfaces pending organization invitations in the signed-in workspace and lets invitees accept access without sharing credentials. The Playwright browser suite exercises owner registration, organization creation, a second user's invitation acceptance, workspace entry, and denial of an unrelated account's organization read. CI runs the workflow against an isolated MongoDB replica set and Chromium. This is regression coverage, not a substitute for production proxy/HTTPS/cookie validation or a full role-permission browser matrix.
+PortIQ now surfaces pending organization invitations in the signed-in workspace and lets invitees accept access without sharing credentials. The Playwright browser suite exercises owner registration, organization creation, a second user's invitation acceptance, workspace entry, and denial of an unrelated account's organization read. CI runs the workflow against an isolated MongoDB replica set and Chromium. This is regression coverage, not a substitute for production proxy/HTTPS/cookie validation.
+
+
+### M23 — Enterprise RBAC & separation of duties
+
+PortIQ centralizes cargo read/manage permissions across five organization roles. Owners and admins manage membership; operations managers can manage operational cargo but cannot administer members; dispatchers and viewers have read-only cargo access. Independent review rules prevent a submitter or handover recorder from approving their own work. CI verifies the API permission matrix, delivery review concurrency, and browser invitation acceptance/role display for admin, operations manager, dispatcher and viewer. See docs/milestone-23-rbac-separation-of-duties.md.
