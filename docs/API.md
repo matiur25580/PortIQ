@@ -2,6 +2,12 @@
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
 
+## Organization invitations — M22
+
+- `GET /api/v1/organizations/invitations` returns pending invitations for the authenticated user only. Each result includes membership ID, organization ID/name/slug and assigned role; inactive organizations are omitted.
+- `POST /api/v1/organizations/:organizationId/invitations/accept` activates the authenticated user's pending membership. It does not accept a user ID or role from the client; role is retained from the invitation.
+- `POST /api/v1/organizations/:organizationId/invitations` remains restricted to users with `members:manage` permission and can invite only an existing active PortIQ account. Organization membership middleware remains the authority for subsequent tenant-scoped requests.
+
 ## Distributed rate limiting — M21
 
 Production API-wide and authentication limits use a shared MongoDB counter collection (`rate_limit_counters`). Counter increments use atomic update pipelines and a TTL index removes expired documents; request-time expiry is checked in the update itself, so TTL monitor timing does not extend a rate-limit window. The API-wide namespace is `api` (300 requests per client IP per 15 minutes); authentication routes use the separate `auth` namespace (20 requests per client IP per 15 minutes). All production API instances must use the same MongoDB deployment. MongoDB availability is therefore required for production rate-limit enforcement; store errors fail requests rather than silently reverting to per-process quotas. Development/test environments use the express-rate-limit in-memory default. Ensure hosting proxy trust is configured deliberately so `req.ip` represents the actual client rather than a shared proxy address. See [M21 implementation and operations notes](./milestone-21-distributed-rate-limiting.md).

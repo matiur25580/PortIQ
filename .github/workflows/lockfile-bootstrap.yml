@@ -47,8 +47,9 @@ jobs:
           fi
       - name: Verify clean install from lockfile
         run: npm ci
-      - name: Verify project checks
-        run: npm run check
+      - name: Verify static project checks
+        # Database-backed integration tests run in the main CI job with a replica set.
+        run: npm run typecheck && npm run lint && npm run build
       - name: Upload generated lockfile
         uses: actions/upload-artifact@v4
         with:

@@ -115,3 +115,71 @@ jobs:
         run: |
           docker rm --force portiq-api || true
           docker rm --force portiq-mongodb || true
+
+  browser-e2e:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      MONGODB_URI: mongodb://127.0.0.1:27017/portiq_e2e?replicaSet=rs0
+      ACCESS_TOKEN_SECRET: ci-only-portiq-browser-test-secret-not-for-production-2026
+      WEB_ORIGIN: http://127.0.0.1:5173
+      VITE_API_BASE_URL: http://127.0.0.1:4000/api/v1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Upgrade npm resolver
+        run: npm install --global npm@latest
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start MongoDB replica set
+        run: |
+          docker run --detach --name portiq-e2e-mongodb --network host mongo:8 mongod --replSet rs0 --bind_ip_all
+          for attempt in $(seq 1 30); do
+            if docker exec portiq-e2e-mongodb mongosh --quiet --eval "db.adminCommand({ ping: 1 }).ok" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec portiq-e2e-mongodb mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: '127.0.0.1:27017'}]})"
+          for attempt in $(seq 1 30); do
+            if docker exec portiq-e2e-mongodb mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs portiq-e2e-mongodb
+          exit 1
+      - name: Start API and web servers
+        run: |
+          npm run dev:api > /tmp/portiq-e2e-api.log 2>&1 &
+          echo $! > /tmp/portiq-e2e-api.pid
+          npm run dev --workspace @portiq/web -- --host 127.0.0.1 > /tmp/portiq-e2e-web.log 2>&1 &
+          echo $! > /tmp/portiq-e2e-web.pid
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:4000/api/v1/health/live >/dev/null && curl --fail --silent http://127.0.0.1:5173/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/portiq-e2e-api.log
+          cat /tmp/portiq-e2e-web.log
+          exit 1
+      - name: Run multi-user browser workflows
+        run: npm run test:e2e
+      - name: Show browser service logs on failure
+        if: failure()
+        run: |
+          cat /tmp/portiq-e2e-api.log || true
+          cat /tmp/portiq-e2e-web.log || true
+      - name: Stop browser test services
+        if: always()
+        run: |
+          if [ -f /tmp/portiq-e2e-api.pid ]; then kill "$(cat /tmp/portiq-e2e-api.pid)" || true; fi
+          if [ -f /tmp/portiq-e2e-web.pid ]; then kill "$(cat /tmp/portiq-e2e-web.pid)" || true; fi
+          docker rm --force portiq-e2e-mongodb || true

@@ -24,6 +24,7 @@
 | M19 — Production operations validation | Deployment verification runbook for health probes, authenticated metrics scraping, alerting, backup/restore, failover, secret rotation and security sign-off | Runbook complete; target-host evidence and operator sign-off pending |
 | M20 — Security threat model & control validation | Document assets, trust boundaries, STRIDE threats, existing controls, residual risks and evidence-backed security acceptance gates | Threat model drafted; independent review and remediation pending |
 | M21 — Distributed rate limiting | Atomic shared counters for API and authentication limits, TTL cleanup, namespace isolation and multi-instance regression coverage | Implemented; production multi-instance validation pending |
+| M22 — Multi-user browser workflows & tenant access | Playwright browser coverage for registration, organization creation, invitation acceptance, workspace access and cross-tenant denial | Implemented; CI browser validation pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -213,3 +214,15 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 - [x] Document shared database, proxy trust and operational limitations
 - [ ] Validate quotas across multiple deployed API instances using the target hosting proxy topology
 - [ ] Load-test rate-limit contention and confirm MongoDB capacity/latency under expected traffic
+
+
+## M22 acceptance criteria — Multi-user browser workflows & tenant access
+- [x] Expose only the signed-in user's pending organization invitations
+- [x] Allow an authenticated invitee to accept an invitation from the workspace UI
+- [x] Add a browser test for owner registration and organization creation
+- [x] Add a second-user invitation and browser-based acceptance flow
+- [x] Verify the invited member can open the organization workspace
+- [x] Verify an unrelated account cannot read the organization (404) and sees no membership in its workspace
+- [x] Run the browser workflow in a dedicated CI job with an isolated MongoDB replica set and Chromium
+- [ ] Expand browser coverage to manager/dispatcher/viewer permissions and cargo handover independent-review workflows
+- [ ] Validate against the production-like reverse proxy, cookie and HTTPS topology
