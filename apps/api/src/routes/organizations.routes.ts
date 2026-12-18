@@ -122,6 +122,9 @@ const inviteSchema = z.object({ email: z.string().trim().email().max(254), role:
 organizationsRouter.post('/:organizationId/invitations', requireOrganizationMembership, requirePermission('members:manage'), async (req, res, next) => {
   try {
     const input = inviteSchema.parse(req.body);
+    if (input.role === 'admin' && req.organization!.role !== 'owner') {
+      throw new AppError(403, 'FORBIDDEN', 'Only an organization owner can invite an admin');
+    }
     const user = await User.findOne({ email: input.email.toLowerCase(), status: 'active' });
     if (!user) throw new AppError(404, 'USER_NOT_FOUND', 'An active PortIQ account with this email was not found');
     const existing = await Membership.findOne({ userId: user._id, organizationId: req.organization!.id });
