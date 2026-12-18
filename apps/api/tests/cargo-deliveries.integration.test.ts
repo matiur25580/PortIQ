@@ -46,12 +46,16 @@ describe('PortIQ M15 concurrent cargo delivery review integrity',()=>{
   const owner=await register('portiq-m15-owner@example.test');
   const reviewerA=await register('portiq-m15-reviewer-a@example.test');
   const reviewerB=await register('portiq-m15-reviewer-b@example.test');
+  const dispatcher=await register('portiq-m23-delivery-dispatcher@example.test');
+  const viewer=await register('portiq-m23-delivery-viewer@example.test');
   const outsider=await register('portiq-m15-outsider@example.test');
   const organizationId=await createOrganization(owner.token,'M15 Delivery Control','m15-delivery-control');
   const organization=new mongoose.Types.ObjectId(organizationId);
   await Membership.create([
    {userId:new mongoose.Types.ObjectId(reviewerA.userId),organizationId:organization,role:'operations_manager',status:'active'},
    {userId:new mongoose.Types.ObjectId(reviewerB.userId),organizationId:organization,role:'operations_manager',status:'active'},
+   {userId:new mongoose.Types.ObjectId(dispatcher.userId),organizationId:organization,role:'dispatcher',status:'active'},
+   {userId:new mongoose.Types.ObjectId(viewer.userId),organizationId:organization,role:'viewer',status:'active'},
   ]);
 
   const base=`/api/v1/cargo/${organizationId}`;
@@ -99,6 +103,12 @@ describe('PortIQ M15 concurrent cargo delivery review integrity',()=>{
    rationale:'Independent reviewer reconciled the partial package count against the signed terminal tally.',
    expectedVersion:2,
   };
+  const selfReview=await request(app).patch(base+`/deliveries/${deliveryId}/review`).set(ownerHeaders).send(reviewPayload);
+  expect(selfReview.status).toBe(403);
+  for(const member of [dispatcher,viewer]){
+   const denied=await request(app).patch(base+`/deliveries/${deliveryId}/review`).set({Authorization:`Bearer ${member.token}`}).send(reviewPayload);
+   expect(denied.status).toBe(403);
+  }
   const [reviewA,reviewB]=await Promise.all([
    request(app).patch(base+`/deliveries/${deliveryId}/review`).set({Authorization:`Bearer ${reviewerA.token}`}).send(reviewPayload),
    request(app).patch(base+`/deliveries/${deliveryId}/review`).set({Authorization:`Bearer ${reviewerB.token}`}).send(reviewPayload),
