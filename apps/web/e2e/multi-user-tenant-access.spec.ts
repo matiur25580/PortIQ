@@ -148,9 +148,9 @@ test('owners administer members and a second manager completes an independent ca
   await ownerPage.getByLabel('Email address').fill(viewerEmail);
   await ownerPage.getByLabel('Assigned role').selectOption('viewer');
   await ownerPage.getByRole('button', { name: 'Create invitation' }).click();
-  await expect(ownerPage.getByRole('button', { name: 'Cancel invite' })).toBeVisible();
+  await expect(ownerPage.locator('.organization-row').filter({ hasText: viewerEmail }).getByRole('button', { name: 'Cancel invite' })).toBeVisible();
   ownerPage.once('dialog', (dialog) => dialog.accept());
-  await ownerPage.getByRole('button', { name: 'Cancel invite' }).click();
+  await ownerPage.locator('.organization-row').filter({ hasText: viewerEmail }).getByRole('button', { name: 'Cancel invite' }).click();
   await expect(ownerPage.getByText('Invitation cancelled.')).toBeVisible();
 
   await ownerPage.getByLabel('Email address').fill(viewerEmail);
