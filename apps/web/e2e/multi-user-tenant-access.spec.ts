@@ -153,6 +153,22 @@ test('owners administer members and a second manager completes an independent ca
   await ownerPage.getByRole('button', { name: 'Cancel invite' }).click();
   await expect(ownerPage.getByText('Invitation cancelled.')).toBeVisible();
 
+  await ownerPage.getByLabel('Email address').fill(viewerEmail);
+  await ownerPage.getByLabel('Assigned role').selectOption('viewer');
+  await ownerPage.getByRole('button', { name: 'Create invitation' }).click();
+  await expect(ownerPage.getByText('Invitation created.')).toBeVisible();
+  await viewerPage.reload();
+  await viewerPage.getByRole('button', { name: 'Accept invitation' }).click();
+  await expect(viewerPage.getByText('Invitation accepted. Your workspace is ready.')).toBeVisible();
+  await ownerPage.getByRole('button', { name: 'Back to operations' }).click();
+  await ownerPage.getByRole('button', { name: 'Organization access' }).click();
+  await ownerPage.getByLabel('Role for ' + viewerEmail).selectOption('dispatcher');
+  await ownerPage.getByRole('button', { name: 'Save role' }).last().click();
+  await expect(ownerPage.getByText('Member role updated.')).toBeVisible();
+  await ownerPage.once('dialog', (dialog) => dialog.accept());
+  await ownerPage.getByRole('button', { name: 'Suspend' }).click();
+  await expect(ownerPage.getByText('Membership suspended.')).toBeVisible();
+
   await reviewerPage.reload();
   await expect(reviewerPage.getByRole('heading', { name: 'Organization invitations' })).toBeVisible();
   await reviewerPage.getByRole('button', { name: 'Accept invitation' }).click();
@@ -220,7 +236,7 @@ test('owners administer members and a second manager completes an independent ca
   await reviewerPage.getByRole('button', { name: 'Open workspace' }).click();
   await reviewerPage.getByRole('button', { name: 'Delivery reconciliation' }).click();
   await reviewerPage.getByRole('button', { name: 'Open case' }).click();
-  await expect(reviewerPage.getByRole('heading', { name: /Delivery case/ })).toBeVisible();
+  await expect(reviewerPage.getByRole('heading', { name: /M24-DELIVERY-/ })).toBeVisible();
   const reviewResponse = reviewerPage.waitForResponse((response) =>
     response.url().includes('/review') && response.request().method() === 'PATCH',
   );
