@@ -135,3 +135,8 @@ PortIQ now surfaces pending organization invitations in the signed-in workspace 
 ### M23 — Enterprise RBAC & separation of duties
 
 PortIQ centralizes cargo read/manage permissions across five organization roles. Owners and admins manage membership; operations managers can manage operational cargo but cannot administer members; dispatchers and viewers have read-only cargo access. Independent review rules prevent a submitter or handover recorder from approving their own work. CI verifies the API permission matrix, delivery review concurrency, and browser invitation acceptance/role display for admin, operations manager, dispatcher and viewer. See docs/milestone-23-rbac-separation-of-duties.md.
+
+
+### M24 — Organization administration & cargo operations UX
+
+The organization workspace now includes a role-aware member directory, controlled invitations, owner-only Admin assignment, role changes, invitation revocation and membership suspension. Operations managers receive read-only member oversight; dispatchers and viewers do not receive member administration access. The browser suite also exercises the complete cargo reconciliation path: schedule a release-authorized delivery, record a partial handover and have a different Admin independently review it. The workflow retains version checks and append-only audit events. Invitations target existing PortIQ accounts and do not send email; evidence remains an opaque reference, not a file upload. See docs/milestone-24-organization-admin-cargo-workflows.md.

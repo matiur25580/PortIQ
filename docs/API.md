@@ -1,4 +1,4 @@
-# PortIQ API — Milestones 2–23
+# PortIQ API — Milestones 2–24
 
 All routes use the `/api/v1` prefix. Success responses use a `data` envelope and errors use an `error` envelope.
 
@@ -7,6 +7,22 @@ All routes use the `/api/v1` prefix. Success responses use a `data` envelope and
 - `GET /api/v1/organizations/invitations` returns pending invitations for the authenticated user only. Each result includes membership ID, organization ID/name/slug and assigned role; inactive organizations are omitted.
 - `POST /api/v1/organizations/:organizationId/invitations/accept` activates the authenticated user's pending membership. It does not accept a user ID or role from the client; role is retained from the invitation.
 - `POST /api/v1/organizations/:organizationId/invitations` remains restricted to users with `members:manage` permission and can invite only an existing active PortIQ account. Organization membership middleware remains the authority for subsequent tenant-scoped requests.
+
+## Organization administration — M24
+
+All endpoints below require an authenticated user and an active membership in the path organization. The server derives the tenant from that membership; a client-supplied organization identifier never grants access.
+
+- GET /api/v1/organizations/:organizationId/members returns active and invited memberships with user display name, email, assigned role and membership status. Owner, admin and operations_manager may read the directory.
+- POST /api/v1/organizations/:organizationId/invitations invites an existing active PortIQ account. Owner and admin may invite; only an owner may invite the Admin role. Invitations are pending memberships until the invitee accepts them.
+- PATCH /api/v1/organizations/:organizationId/members/:membershipId changes a non-owner membership role. Owner and admin may manage roles; only an owner may assign Admin. The API does not permit assigning the owner role through this endpoint.
+- DELETE /api/v1/organizations/:organizationId/members/:membershipId suspends an active membership or revokes a pending invitation. The membership record is retained; suspended users lose active organization access and can be invited again. The final active owner cannot be removed or demoted.
+- Invite acceptance remains POST /api/v1/organizations/:organizationId/invitations/accept; the invitee identity and assigned role are derived from the pending membership.
+
+Role matrix: owner and admin can manage members; operations_manager can read the directory only; dispatcher and viewer cannot read or manage member records. Only the owner can grant Admin privileges. These UI controls are convenience affordances; all restrictions are enforced server-side.
+
+## Cargo delivery browser workflow — M24
+
+The Delivery reconciliation workspace supports scheduling against an accepted manifest with active release authorization, recording the final handover and reviewing a non-complete reconciliation. A partial, over-delivered, late or consignee-mismatch handover enters the review queue. A different authorized manager must submit a reasoned decision against the current version; the handover recorder cannot approve their own record. Delivery state transitions and append-only events remain transactionally persisted. Evidence is represented only by an opaque reference; the application does not upload or serve document bytes.
 
 ## Distributed rate limiting — M21
 

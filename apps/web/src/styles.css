@@ -138,3 +138,17 @@ footer > span:first-child { color: #e9f0f3; font-weight: 800; letter-spacing: .1
 .metrics-grid article span{color:var(--muted);font-size:9px;letter-spacing:.12em}
 .metrics-grid article strong{font-family:Georgia,serif;font-size:30px;font-weight:400}
 @media(max-width:760px){.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* M24 organization administration */
+.member-row { align-items: center; gap: 18px; }
+.member-identity { display: grid; gap: 5px; min-width: 0; }
+.member-identity > span { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.member-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.member-actions select, .workspace-panel select { min-height: 40px; padding: 0 10px; border: 1px solid var(--line); background: #102838; color: #f0f4f6; font: inherit; font-size: 12px; }
+.danger-button { color: #e99a91; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 760px) {
+  .member-row { align-items: flex-start; flex-direction: column; }
+  .member-actions { justify-content: flex-start; width: 100%; }
+}
