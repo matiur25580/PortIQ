@@ -21,7 +21,8 @@
 | M16 — Production readiness & security hardening | Fail-fast production configuration, safe cookie/error handling, graceful shutdown and operational readiness documentation | Complete on main; deployment-specific operator validation remains |
 | M17 — Operational resilience & observability | Request correlation IDs, privacy-conscious structured request logs, bounded-cardinality Prometheus HTTP/process metrics and operational validation guidance | Complete on main; target-host operator validation remains |
 | M18 — Metrics endpoint access control | Require a high-entropy bearer token for metrics scraping in production, constant-time token comparison, configuration validation and access-control regression tests | Complete on main (PR #28; exact-head CI and CodeQL passed) |
-| M19 — Production operations validation | Deployment verification runbook for health probes, authenticated metrics scraping, alerting, backup/restore, failover, secret rotation and security sign-off | Operator validation pending |
+| M19 — Production operations validation | Deployment verification runbook for health probes, authenticated metrics scraping, alerting, backup/restore, failover, secret rotation and security sign-off | Runbook complete; target-host evidence and operator sign-off pending |
+| M20 — Security threat model & control validation | Document assets, trust boundaries, STRIDE threats, existing controls, residual risks and evidence-backed security acceptance gates | Threat model drafted; independent review and remediation pending |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -188,3 +189,13 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 - [x] Keep metrics tokens out of logs and responses
 - [x] Document secret provisioning, scraper authorization and rotation responsibilities
 - [x] Verify exact-head CI, Docker runtime and CodeQL before merge (PR #28; CI and CodeQL passed)
+
+
+## M20 acceptance criteria — Security threat model & control validation
+- [x] Identify sensitive assets, trust boundaries and security-relevant data flows from the current implementation
+- [x] Map authentication, refresh-session, tenant authorization, metrics access, logging and infrastructure threats to existing controls
+- [x] Distinguish implemented controls from assumptions and deployment-dependent controls
+- [x] Record residual risks, recommended tests and evidence required for sign-off
+- [ ] Obtain independent security review and threat-model challenge
+- [ ] Resolve or formally accept high/critical findings with an accountable owner
+- [ ] Verify deployment-specific TLS, ingress, secrets, monitoring, backup and recovery controls
