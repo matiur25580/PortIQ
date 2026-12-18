@@ -23,3 +23,19 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}, access
   if (!response.ok) throw new Error(payload.error?.message ?? 'The request could not be completed');
   return payload.data;
 }
+
+
+let refreshPromise: Promise<{ accessToken: string; user: PublicUser }> | null = null;
+
+/**
+ * Share an in-flight refresh across React StrictMode effect replays and
+ * concurrent callers. Refresh tokens are single-use, so duplicate requests
+ * would otherwise look like token replay and revoke the session family.
+ */
+export function refreshSession(): Promise<{ accessToken: string; user: PublicUser }> {
+  if (!refreshPromise) {
+    refreshPromise = apiRequest<{ accessToken: string; user: PublicUser }>('/auth/refresh', { method: 'POST' })
+      .finally(() => { refreshPromise = null; });
+  }
+  return refreshPromise;
+}
