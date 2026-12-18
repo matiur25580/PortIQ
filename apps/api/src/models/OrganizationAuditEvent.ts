@@ -7,6 +7,7 @@ export const organizationAuditActions = [
   'member.invitation_accepted',
   'member.role_changed',
   'member.suspended',
+  'member.invitation_revoked',
 ] as const;
 
 export interface OrganizationAuditEventDocument {
