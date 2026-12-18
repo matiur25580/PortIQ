@@ -180,10 +180,10 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 - [ ] Complete backup/restore, failover, threat-model and independent security validation
 
 ## M18 acceptance criteria — Metrics endpoint access control
-- [ ] Require a high-entropy bearer token for metrics access in production
-- [ ] Reject missing and invalid credentials with a generic 401 response
-- [ ] Compare supplied and configured token values using a constant-time comparison after length validation
-- [ ] Validate production startup fails when the metrics token is missing or shorter than 32 characters
-- [ ] Keep metrics tokens out of logs and responses
-- [ ] Document secret provisioning, scraper authorization and rotation responsibilities
-- [ ] Verify exact-head CI, Docker runtime and CodeQL before merge
+- [x] Require a high-entropy bearer token for metrics access in production
+- [x] Reject missing and invalid credentials with a generic 401 response
+- [x] Compare supplied and configured token values using a constant-time comparison after length validation
+- [x] Validate production startup fails when the metrics token is missing or shorter than 32 characters
+- [x] Keep metrics tokens out of logs and responses
+- [x] Document secret provisioning, scraper authorization and rotation responsibilities
+- [x] Verify exact-head CI, Docker runtime and CodeQL before merge (PR #28; CI and CodeQL passed)
