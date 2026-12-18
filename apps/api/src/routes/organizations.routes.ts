@@ -90,7 +90,7 @@ organizationsRouter.patch('/:organizationId/members/:membershipId', requireOrgan
     }
     const membership = await Membership.findOne({ _id: membershipId, organizationId: req.organization!.id, status: { $ne: 'suspended' } });
     if (!membership) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
-    if (membership.role === 'owner') {
+    if (membership.status === 'active' && membership.role === 'owner') {
       if (req.organization!.role !== 'owner') throw new AppError(403, 'FORBIDDEN', 'Only an owner can change another owner membership');
       const ownerCount = await Membership.countDocuments({ organizationId: req.organization!.id, role: 'owner', status: 'active' });
       if (ownerCount <= 1) throw new AppError(409, 'LAST_OWNER_REQUIRED', 'An organization must retain at least one active owner');
@@ -105,7 +105,7 @@ organizationsRouter.delete('/:organizationId/members/:membershipId', requireOrga
   try {
     const membershipId = req.params.membershipId;
     if (typeof membershipId !== 'string' || !isValidObjectId(membershipId)) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
-    const membership = await Membership.findOne({ _id: membershipId, organizationId: req.organization!.id, status: 'active' });
+    const membership = await Membership.findOne({ _id: membershipId, organizationId: req.organization!.id, status: { $in: ['active', 'invited'] } });
     if (!membership) throw new AppError(404, 'MEMBER_NOT_FOUND', 'Member not found');
     if (membership.role === 'owner') {
       if (req.organization!.role !== 'owner') throw new AppError(403, 'FORBIDDEN', 'Only an owner can remove another owner');
