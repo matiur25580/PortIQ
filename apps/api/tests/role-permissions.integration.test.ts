@@ -35,8 +35,8 @@ describe('M23 organization role and separation-of-duties matrix',()=>{
   const operations=await register('m23-operations@example.test');
   const dispatcher=await register('m23-dispatcher@example.test');
   const viewer=await register('m23-viewer@example.test');
-  const inviteOwnerTarget=await register('m23-owner-invite@example.test');
-  const inviteAdminTarget=await register('m23-admin-invite@example.test');
+  await register('m23-owner-invite@example.test');
+  await register('m23-admin-invite@example.test');
   const organizationResponse=await request(app).post('/api/v1/organizations').set(headers(owner.token)).send({name:'M23 Role Matrix',slug:'m23-role-matrix'});
   expect(organizationResponse.status).toBe(201);
   const organizationId=String(organizationResponse.body.data.organization.id);
