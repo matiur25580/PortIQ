@@ -186,3 +186,14 @@ All organization-scoped routes require an active membership; the API derives org
 The cargo:read and cargo:manage policy is centralized in organization access middleware and reused by manifest, cargo exception and cargo delivery mutation routes. Independent-review checks are additional controls: a manager role alone does not permit a submitter or handover recorder to approve their own work. Delivery reviews also require a reasoned decision and the current optimistic-lock version.
 
 M23 validation includes a MongoDB-backed Supertest matrix for organization membership, invitations, cargo reads/writes and exception separation-of-duties; a delivery integration scenario for self-review/dispatcher/viewer denial plus concurrent independent review; and Playwright invitation acceptance for all four non-owner roles. See the M23 runbook at ./milestone-23-rbac-separation-of-duties.md.
+
+
+## M25 — Organization audit events
+
+GET /api/v1/organizations/:organizationId/audit-events
+
+Owner and Admin roles can query the tenant-scoped audit feed. Supported query parameters: action, actorId, from, to, page (default 1) and limit (default 25, maximum 100). Results are newest-first and include the actor identity, target reference, allowlisted metadata, request ID when available and occurrence timestamp.
+
+Recorded governance actions: organization creation; member invitation, invitation resend, invitation acceptance and invitation revocation; member role changes; and membership suspension. Metadata is limited to operational role/status values and organization slug; credentials, session tokens, invitation secrets and request bodies are never copied into the audit record.
+
+Only Owner and Admin have audit:read. Operations managers, dispatchers, viewers and non-members are denied (403/404 according to membership-disclosure policy). Audit records are append-only at the Mongoose model layer; application update/delete operations are rejected. This does not provide cryptographic tamper evidence, immutable/WORM storage or privileged database-operator protection. Retention, export, external SIEM delivery and independent storage controls remain operational follow-ups.
