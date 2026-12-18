@@ -26,6 +26,7 @@ React 19, TypeScript, Vite; Node.js 22+, Express 5, TypeScript; MongoDB/Mongoose
 - **M16 — Production readiness & security hardening:** fail-fast production configuration, safe cookie/error handling and graceful shutdown; deployment-specific operator validation remains.
 - **M17 — Operational resilience & observability:** request correlation IDs, privacy-conscious structured request logs and process-local Prometheus HTTP/process metrics.
 - **M18 — Metrics endpoint access control:** production metrics scraping requires a configured high-entropy bearer token; ingress/network restrictions remain recommended.
+- **M19 — Production operations validation:** repeatable operator runbook for health probes, secure metrics scraping, alerting, backup/restore, failover and security sign-off; actual target-host validation remains pending.
 
 ## Local development
 1. Use Node.js 22+ and npm 10+.
