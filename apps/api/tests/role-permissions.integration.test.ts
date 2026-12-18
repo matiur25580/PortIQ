@@ -59,6 +59,9 @@ describe('M23 organization role and separation-of-duties matrix',()=>{
 
   expect((await request(app).post(orgBase+'/invitations').set(headers(owner.token)).send({email:'m23-owner-invite@example.test',role:'viewer'})).status).toBe(201);
   expect((await request(app).post(orgBase+'/invitations').set(headers(admin.token)).send({email:'m23-admin-invite@example.test',role:'dispatcher'})).status).toBe(201);
+  const adminRoleInvite=await request(app).post(orgBase+'/invitations').set(headers(admin.token)).send({email:'m23-owner-invite@example.test',role:'admin'});
+  expect(adminRoleInvite.status).toBe(403);
+  expect(adminRoleInvite.body.error?.code).toBe('FORBIDDEN');
   for(const member of [operations,dispatcher,viewer]){
    const denied=await request(app).post(orgBase+'/invitations').set(headers(member.token)).send({email:'m23-owner-invite@example.test',role:'viewer'});
    expect(denied.status).toBe(403);
