@@ -8,9 +8,17 @@ import {
 } from '../services/auth.service.js';
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from '../utils/cookies.js';
 import { AppError } from '../utils/AppError.js';
+import { env } from '../config/env.js';
+import { MongoRateLimitStore } from '../observability/mongo-rate-limit-store.js';
 
 export const authRouter = Router();
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false });
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  ...(env.NODE_ENV === 'production' ? { store: new MongoRateLimitStore('auth', 15 * 60 * 1000) } : {}),
+});
 
 const registerSchema = z.object({
   email: z.string().trim().email().max(254),

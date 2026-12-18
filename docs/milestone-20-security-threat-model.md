@@ -23,7 +23,7 @@ This is an application-level threat-model draft based on source review of the cu
 
 | ID | Threat / abuse case | Existing application control | Residual risk / required evidence |
 |---|---|---|---|
-| T01 | Credential guessing or automated registration/login abuse | Auth routes have a 20-request / 15-minute express-rate-limit policy; password minimum is 12 characters; bcrypt cost factor 12 | Limiter is in-process and resets with process lifecycle. Validate distributed enforcement across instances, account enumeration policy, alerting and abuse response. |
+| T01 | Credential guessing or automated registration/login abuse | Production auth routes use a shared MongoDB-backed 20-request / 15-minute quota; password minimum is 12 characters; bcrypt cost factor 12 | Shared counters now persist across API instances. Validate quota behavior under the target proxy topology, contention/load, account enumeration policy, alerting and abuse response. |
 | T02 | Stolen or replayed refresh token | Refresh tokens are random, stored as SHA-256 hashes, rotated, and reuse revokes the token family; refresh requires trusted Origin | Verify concurrent refresh/replay behavior and cookie attributes in a browser against the target proxy/TLS topology. |
 | T03 | Forged, expired or wrong-audience access token | JWT verification checks issuer and audience; inactive/missing users are rejected | Access tokens remain valid until expiry after logout-all; assess revocation requirements and token lifetime against risk appetite. |
 | T04 | Cross-tenant object access by changing organization ID | Organization middleware checks active membership for the authenticated user and active organization; route organization ID is not accepted as proof of membership | Require tenant-isolation tests for every new route and child-resource lookup; independently review all controllers for missing middleware or unscoped queries. |
@@ -31,7 +31,7 @@ This is an application-level threat-model draft based on source review of the cu
 | T06 | CSRF against cookie-backed refresh/logout endpoints | Refresh and logout require exact configured Origin; CORS is restricted to configured WEB_ORIGIN; refresh cookie helpers apply cookie policy | Validate SameSite/Secure/HttpOnly and proxy behavior in real browsers and production ingress; Origin may be absent in non-browser clients, which should be handled intentionally. |
 | T07 | Metrics disclosure or token theft | Production requires METRICS_ACCESS_TOKEN; comparison uses timingSafeEqual after length check; Authorization header is redacted | Add ingress allowlist, TLS-only scraping, secret-manager delivery, rotation test and monitoring of unauthorized scrape attempts. |
 | T08 | Sensitive data leakage through logs/errors | Pino redacts authorization/cookie headers; production unexpected errors are generic; request metrics use route templates | Perform synthetic-secret log inspection; review body logging, exception telemetry, tracing exporters and retention access. |
-| T09 | Denial of service through request floods or expensive queries | JSON/urlencoded body limits, API rate limit, bounded pagination/reporting windows, query validation | Rate limit is per-process; add distributed limits, edge/WAF policy, per-route cost controls, load tests and saturation alerts. |
+| T09 | Denial of service through request floods or expensive queries | JSON/urlencoded body limits, API rate limit, bounded pagination/reporting windows, query validation | Production limits share MongoDB counters across instances; add edge/WAF policy, per-route cost controls, load tests, store-latency/error alerts and saturation alerts. |
 | T10 | Database outage, data loss or transaction inconsistency | Production config requires TLS and replica-set/sharded MongoDB for transactions; delivery state/event writes use transactions; readiness checks DB connection | CI's single-node replica set does not prove multi-node failover. Obtain provider backup/PITR evidence and run isolated restore/failover exercises. |
 | T11 | Secret exposure or weak runtime configuration | Production startup rejects known placeholder access-token secrets and requires metrics token; secrets are environment-injected | Verify secret-manager ACLs, rotation, audit, least privilege and absence from build artifacts/runtime dumps. |
 | T12 | Malicious dependency or compromised build pipeline | CI, CodeQL and Docker runtime checks run on PRs | Review dependency alerts, lockfile integrity, action pinning, branch protection, artifact provenance and release permissions. |
@@ -68,7 +68,7 @@ This is an application-level threat-model draft based on source review of the cu
 
 ## Known limitations
 - This draft is derived from source inspection, not runtime probing.
-- Express rate limits are process-local, not distributed.
+- Production rate limits use shared MongoDB counters; development/test environments intentionally use process-local memory. Target-host multi-instance and load validation remain outstanding.
 - Metrics are process-local and require external aggregation across instances.
 - CI's single-node replica set does not validate production multi-node elections or failover.
 - M19 operator evidence and independent security review remain outstanding.
