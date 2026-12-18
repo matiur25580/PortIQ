@@ -25,7 +25,7 @@
 | M20 — Security threat model & control validation | Document assets, trust boundaries, STRIDE threats, existing controls, residual risks and evidence-backed security acceptance gates | Threat model drafted; independent review and remediation pending |
 | M21 — Distributed rate limiting | Atomic shared counters for API and authentication limits, TTL cleanup, namespace isolation and multi-instance regression coverage | Implemented; production multi-instance validation pending |
 | M22 — Multi-user browser workflows & tenant access | Playwright browser coverage for registration, organization creation, invitation acceptance, workspace access and cross-tenant denial | Complete on main; exact-head browser CI passed |
-| M23 — Enterprise RBAC & separation of duties | Centralized cargo permissions, five-role API/browser matrix, manager-only mutations and independent cargo exception/delivery review | Implemented; exact-head validation pending |
+| M23 — Enterprise RBAC & separation of duties | Centralized cargo permissions, five-role API/browser matrix, manager-only mutations and independent cargo exception/delivery review | Complete on main; M24 adds administration and browser workflow coverage |
 
 ## M5 acceptance criteria
 - [x] Tenant-scoped cargo manifests with organization-unique references
@@ -241,5 +241,27 @@ The concurrency test proves optimistic compare-and-set behavior under the single
 - [x] Preserve optimistic concurrency: two independent manager reviews produce one success and one stale-version conflict.
 - [x] Add browser workflows for admin, operations_manager, dispatcher and viewer invitation acceptance and assigned-role display.
 - [x] Add API permission matrix and browser regression coverage to CI.
-- [ ] Extend UI workflows to member role administration and complete end-to-end cargo handover/review interactions.
+- [x] Extend UI workflows to member role administration and complete end-to-end cargo handover/review interactions.
 - [ ] Obtain independent security review and production-host ingress/session validation.
+
+
+## M24 — Organization administration & cargo operations UX
+
+| Milestone | Scope | Status |
+|---|---|---|
+| M24 — Organization administration & cargo operations UX | Member directory, owner/admin invitations and role management, invitation revocation, membership suspension, owner-only admin assignment, and browser-level cargo handover with independent review | Implemented; exact-head CI and browser validation pending |
+
+## M24 acceptance criteria
+- [x] Add an organization access workspace for owner/admin member administration and operations-manager read-only member oversight.
+- [x] Display active and invited memberships with assigned roles and status.
+- [x] Invite existing active PortIQ accounts with explicit role assignment.
+- [x] Restrict Admin invitations and Admin role assignment to organization owners; admin UI never offers Admin assignment.
+- [x] Allow owner/admin role changes for non-owner memberships while preserving the owner role and final-owner safeguards.
+- [x] Allow owners/admins to suspend active memberships and revoke pending invitations; suspended memberships are excluded from the active directory and can be re-invited.
+- [x] Add responsive member controls, accessible labels, confirmation for access revocation and actionable status feedback.
+- [x] Add browser coverage for owner invitation, Admin assignment, pending invitation cancellation, role change and membership suspension.
+- [x] Add browser coverage that schedules a released cargo delivery, records a partial handover and completes an independent Admin review.
+- [x] Verify final delivery state/version and append-only review event through the API after the browser workflow.
+- [ ] Verify the organization and cargo workflows against the production-like HTTPS/proxy/cookie topology.
+
+M24 remains an internal organization administration and cargo reconciliation experience. It does not send email invitations, provision external identities, upload evidence files, or provide legal proof-of-delivery or customs clearance.
