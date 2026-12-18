@@ -7,6 +7,7 @@ import { CargoDeliveryWorkspace } from './CargoDeliveryWorkspace';
 import { MarineServicesWorkspace } from './MarineServicesWorkspace';
 import { PortPerformanceWorkspace } from './PortPerformanceWorkspace';
 import { ContainerDwellWorkspace } from './ContainerDwellWorkspace';
+import { OrganizationMembersWorkspace } from './OrganizationMembersWorkspace';
 
 type Item = { _id:string; id?:string; name?:string; code?:string; number?:string; reference?:string; status?:string; role?:string; isoType?:string; imo?:string; portId?:string; terminalId?:string; capacity?:number; zone?:string; yardSlotId?:string; eta?:string; vesselId?:string };
 type PageData = { items:Item[]; pagination?:{total:number} };
@@ -19,6 +20,7 @@ export function OperationsWorkspace({organization,token,onBack}:{organization:Or
  const [showMarineServices,setShowMarineServices]=useState(false);
  const [showPerformance,setShowPerformance]=useState(false);
  const [showDwell,setShowDwell]=useState(false);
+ const [showMembers,setShowMembers]=useState(false);
  const base=`/operations/${organization.id}`;
  const registry=`/registry/${organization.id}`;
  const [vessels,setVessels]=useState<Item[]>([]),[ports,setPorts]=useState<Item[]>([]),[terminals,setTerminals]=useState<Item[]>([]),[berths,setBerths]=useState<Item[]>([]);
@@ -49,9 +51,10 @@ export function OperationsWorkspace({organization,token,onBack}:{organization:Or
  if(showMarineServices) return <MarineServicesWorkspace organization={organization} token={token} onBack={()=>setShowMarineServices(false)}/>;
  if(showPerformance) return <PortPerformanceWorkspace organization={organization} token={token} onBack={()=>setShowPerformance(false)}/>;
  if(showDwell) return <ContainerDwellWorkspace organization={organization} token={token} onBack={()=>setShowDwell(false)}/>;
+ if(showMembers) return <OrganizationMembersWorkspace organization={organization} token={token} onBack={()=>setShowMembers(false)}/>;
  return <main className="workspace-shell operations-shell">
   <nav className="topbar"><a className="brand" href="/"><span className="brand-mark">P</span><span>PORT<span className="brand-accent">IQ</span></span></a><div className="user-menu"><button className="secondary-button" onClick={onBack}>Organizations</button><span>{organization.name}</span></div></nav>
-  <section className="workspace-hero"><div className="call-actions"><button className="secondary-button" onClick={()=>setShowCargo(true)}>Cargo & intelligence</button><button className="secondary-button" onClick={()=>setShowExceptions(true)}>Cargo exceptions</button><button className="secondary-button" onClick={()=>setShowDeliveries(true)}>Delivery reconciliation</button><button className="secondary-button" onClick={()=>setShowMarineServices(true)}>Marine services</button><button className="secondary-button" onClick={()=>setShowPerformance(true)}>Port performance</button><button className="secondary-button" onClick={()=>setShowDwell(true)}>Container dwell</button></div><p className="eyebrow">MILESTONE 4 · VESSEL CALLS & YARD</p><h1>Port operations,<br/><em>in motion.</em></h1><p className="auth-copy">Coordinate berth windows, container inventory, yard capacity and auditable gate movements for this organization.</p></section>
+  <section className="workspace-hero"><div className="call-actions"><button className="secondary-button" onClick={()=>setShowCargo(true)}>Cargo & intelligence</button><button className="secondary-button" onClick={()=>setShowExceptions(true)}>Cargo exceptions</button><button className="secondary-button" onClick={()=>setShowDeliveries(true)}>Delivery reconciliation</button><button className="secondary-button" onClick={()=>setShowMarineServices(true)}>Marine services</button><button className="secondary-button" onClick={()=>setShowPerformance(true)}>Port performance</button><button className="secondary-button" onClick={()=>setShowDwell(true)}>Container dwell</button>{["owner","admin","operations_manager"].includes(organization.role)&&<button className="secondary-button" onClick={()=>setShowMembers(true)}>Organization access</button>}</div><p className="eyebrow">MILESTONE 4 · VESSEL CALLS & YARD</p><h1>Port operations,<br/><em>in motion.</em></h1><p className="auth-copy">Coordinate berth windows, container inventory, yard capacity and auditable gate movements for this organization.</p></section>
   {message&&<p className="form-message" role="status">{message}</p>}
   <section className="metrics"><div><strong>{calls.length}</strong><span>Vessel calls</span></div><div><strong>{containers.length}</strong><span>Containers</span></div><div><strong>{slots.length}</strong><span>Yard slots</span></div><div><strong>{calls.filter(x=>x.status==='berthed').length}</strong><span>Currently berthed</span></div></section>
   <section className="operations-grid">
