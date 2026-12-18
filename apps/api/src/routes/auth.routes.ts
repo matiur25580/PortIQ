@@ -14,7 +14,8 @@ import { MongoRateLimitStore } from '../observability/mongo-rate-limit-store.js'
 export const authRouter = Router();
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  // Browser E2E provisions several isolated identities in one test process.
+  limit: env.NODE_ENV === 'test' ? 100 : 20,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   ...(env.NODE_ENV === 'production' ? { store: new MongoRateLimitStore('auth', 15 * 60 * 1000) } : {}),
