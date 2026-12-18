@@ -285,3 +285,20 @@ M24 remains an internal organization administration and cargo reconciliation exp
 - [ ] Obtain independent security review and production-host HTTPS/proxy/session validation.
 
 M25 currently covers organization lifecycle and membership governance events. Existing cargo-specific event streams remain the operational record for cargo workflows; unifying those into the enterprise audit feed is a follow-up, not a claimed completed capability.
+
+
+## M26 — Unified cargo audit & compliance intelligence
+
+| Milestone | Scope | Status |
+|---|---|---|
+| M26 — Unified cargo audit & compliance intelligence | Add actor-attributed cargo manifest, checkpoint, inspection, document metadata, release, exception and delivery events to the organization audit feed | Implemented; CI, integration and CodeQL validation pending |
+
+## M26 acceptance criteria
+- [x] Extend audit event schema for cargo manifest, exception and delivery targets and explicit action types.
+- [x] Capture manifest creation/status changes, checkpoints, inspections, document metadata, release authorization and revocation.
+- [x] Capture exception submission, independent review decisions and resubmission.
+- [x] Capture delivery scheduling, handover recording and independent review decisions.
+- [x] Preserve tenant-derived organization scope, actor attribution, request correlation and allowlisted metadata.
+- [ ] Add integration coverage for each cargo action and verify cross-tenant audit feed isolation.
+- [ ] Confirm cargo event writes and domain state changes are transactionally consistent where multi-document atomicity is required.
+- [ ] Validate retention, export/SIEM, immutable storage and independent security controls in target hosting.
